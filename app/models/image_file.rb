@@ -37,15 +37,30 @@ class ImageFile < ApplicationRecord
     super
   end
 
+  # The files the media library takes, and the ones a page plays in a player
+  # (a video, or an MP3 in an audio player) rather than shows as a picture.
+  PICTURE_TYPES = %w[
+    image/jpeg image/png image/gif image/bmp image/webp image/svg+xml image/tiff
+    image/x-icon image/vnd.microsoft.icon image/heic
+  ].freeze
+  VIDEO_TYPE = "video/mp4".freeze
+  AUDIO_TYPE = "audio/mpeg".freeze
+  PLAYABLE_TYPES = [ VIDEO_TYPE, AUDIO_TYPE ].freeze
+  MEDIA_TYPES = (PICTURE_TYPES + PLAYABLE_TYPES).freeze
+
+  before_validation :set_mime_type_from_file
+
   validates :name, :image, presence: true
   validate :description_is_valid
+  validate :file_type_is_supported
 
   scope :jpegs_with_captions_in_an_image_group, ->() { where.not(group: nil).where.not(caption: nil).where(mime_type: 'image/jpeg') }
   scope :by_image_group, ->(group) { where(group: group).order(:slide_order) }
   scope :by_name, ->(name) { where(name: name) }
-  scope :images, ->() { where.not(mime_type: "video/mp4").distinct.order(:name).pluck(:name) }
+  scope :images, ->() { where.not(mime_type: PLAYABLE_TYPES).distinct.order(:name).pluck(:name) }
   scope :groups, ->() { all.distinct.order(:group).pluck(:group) }
-  scope :videos, ->() { where(mime_type: "video/mp4").distinct.order(:name).pluck(:name) }
+  # Videos and MP3s: both are chosen as VideoImage:"name" and play in a player.
+  scope :videos, ->() { where(mime_type: PLAYABLE_TYPES).distinct.order(:name).pluck(:name) }
 
   def self.ransackable_attributes(auth_object = nil)
     %w[ name group caption description ]
@@ -54,6 +69,12 @@ class ImageFile < ApplicationRecord
   def self.ransackable_associations(auth_object = nil)
     %w[ image_attachment image_blob ]
   end
+
+  def video? = mime_type == VIDEO_TYPE
+
+  def audio? = mime_type == AUDIO_TYPE
+
+  def playable? = PLAYABLE_TYPES.include?(mime_type)
 
   def image_url
     rails_blob_path(image.respond_to?(:blob) ? image.blob : image, only_path: true, script_name: SiteContext.mount_path.to_s) if image.attached?
@@ -68,6 +89,28 @@ class ImageFile < ApplicationRecord
   def retain_temporal_upload
     return unless has_attribute?(:attachment_blob_id) && attachment_blob_id.present?
     ActiveStorage::Attachment.find_or_create_by!(record: self, name: "temporal_upload_#{version}", blob_id: attachment_blob_id)
+  end
+
+  # The type comes from the uploaded file (ActiveStorage reads it from the
+  # file's contents and name), so the form does not ask for it. A type given
+  # with the file (the media library's upload area, the API) is kept.
+  def set_mime_type_from_file
+    return unless image.attached?
+    return if mime_type.present? && (mime_type_changed? || !new_file?)
+
+    detected = image.blob&.content_type
+    self.mime_type = detected if detected.present?
+  end
+
+  def new_file?
+    attachment_changes.key?("image") || (has_attribute?(:attachment_blob_id) && attachment_blob_id_changed?)
+  end
+
+  def file_type_is_supported
+    return unless image.attached? && new_file?
+    return if MEDIA_TYPES.include?(mime_type)
+
+    errors.add(:base, "The file must be a picture, an MP4 video or an MP3.")
   end
 
   def verify_checksum

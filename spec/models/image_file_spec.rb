@@ -33,6 +33,42 @@ RSpec.describe ImageFile, type: :model do
     end
   end
 
+  describe "the file's type" do
+    let(:mp3) { fixture_file_upload(Rails.root.join('spec/fixtures/files/short-tune.mp3'), 'audio/mpeg') }
+    let(:text) { fixture_file_upload(Rails.root.join('spec/fixtures/files/notes.txt'), 'text/plain') }
+
+    it "is taken from the uploaded file when none is given" do
+      expect(ImageFile.create!(name: "Picture", image: valid_image).mime_type).to eq("image/jpeg")
+      expect(ImageFile.create!(name: "Tune", image: mp3).mime_type).to eq("audio/mpeg")
+    end
+
+    it "follows a new file that replaces the old one" do
+      image_file = ImageFile.create!(name: "Replaced", image: valid_image)
+      image_file.update!(image: mp3)
+      expect(image_file.reload.mime_type).to eq("audio/mpeg")
+    end
+
+    it "is left alone when the file does not change" do
+      image_file = ImageFile.create!(name: "Kept", image: valid_image, mime_type: "image/jpeg")
+      image_file.update!(caption: "<p>New caption</p>")
+      expect(image_file.reload.mime_type).to eq("image/jpeg")
+    end
+
+    it "must be a picture, an MP4 video or an MP3" do
+      image_file = ImageFile.new(name: "Notes", image: text)
+      expect(image_file.valid?).to be false
+      expect(image_file.errors[:base]).to include("The file must be a picture, an MP4 video or an MP3.")
+    end
+
+    it "lists MP3s with the videos, not the pictures" do
+      ImageFile.create!(name: "Tune", image: mp3)
+      ImageFile.create!(name: "Picture", image: valid_image)
+      expect(ImageFile.videos).to eq([ "Tune" ])
+      expect(ImageFile.images).to eq([ "Picture" ])
+      expect(ImageFile.find_by!(name: "Tune")).to be_audio.and be_playable
+    end
+  end
+
   describe "checksum verification" do
     it "does not raise an error if checksum matches description" do
       image_file = ImageFile.create!(

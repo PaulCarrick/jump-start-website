@@ -20,26 +20,11 @@
 
     <div class="mb-3">
       <%= form.label :image, "Upload Image*" %>
-      <%= form.file_field :image, required: (!controller.get_item&.persisted? || !controller.get_item.image.attached?), class: "form-control" %>
-    </div>
-
-    <div class="mb-3">
-      <%= form.label :mime_type, "Mime Type", class: "form-label" %><br>
-      <%= form.select :mime_type,
-                      options_for_select([
-                                           [ "", "" ],
-                                           %w[JPEG image/jpeg],
-                                           %w[PNG image/png],
-                                           %w[GIF image/gif],
-                                           %w[BMP image/bmp],
-                                           %w[WebP image/webp],
-                                           %w[SVG image/svg+xml],
-                                           %w[TIFF image/tiff],
-                                           %w[ICO image/x-icon],
-                                           %w[HEIC image/heic],
-                                           %w[MP4 video/mp4]
-                                         ], selected: form.object.mime_type),
-                      { class: "form-control", placeholder: "Select the MIME type for the image." } %>
+      <%= form.file_field :image, required: (!controller.get_item&.persisted? || !controller.get_item.image.attached?), class: "form-control",
+                          accept: "image/*,video/mp4,audio/mpeg,.mp3", aria: { describedby: "image-file-type-help" } %>
+      <div id="image-file-type-help" class="form-text">
+        A picture, an MP4 video or an MP3. The type is taken from the file<%= ": #{form.object.mime_type}" if form.object.mime_type.present? %>.
+      </div>
     </div>
 
     <div class="mb-3">

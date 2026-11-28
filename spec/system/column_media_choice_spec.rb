@@ -55,7 +55,7 @@ RSpec.describe 'Choosing a picture, slide show or video for a column', type: :sy
     within('.workspace-panel') { click_button 'Image' } unless page.has_css?('#column-media', wait: 1)
 
     choose_media 'garden-tour'
-    expect(page).to have_content('The video garden-tour, with play controls.')
+    expect(page).to have_content('The video or audio file garden-tour, with play controls.')
     save_column
     expect(saved_image).to eq('VideoImage:"garden-tour"')
     within('.workspace-panel') { click_button 'Image' } unless page.has_css?('#column-media', wait: 1)

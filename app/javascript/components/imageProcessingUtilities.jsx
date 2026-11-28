@@ -61,8 +61,10 @@ export function processVideoImageTag(description, name) {
     const captionText = new DOMParser().parseFromString(imageFile.caption || "", "text/html").body.textContent.trim();
     const label = (captionText || imageFile.name || "Video")
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    // The player shows an MP3 in its audio element.
+    const mimeType = (imageFile.mime_type || "").replace(/[^\w\/.+-]/g, "");
 
-    const videoTag = `<a href="#" onclick="showVideoPlayer('${imageUrl}')">${label}</a>`;
+    const videoTag = `<a href="#" onclick="showVideoPlayer('${imageUrl}', '${mimeType}')">${label}</a>`;
 
     results = results.replace(VIDEO_IMAGE_PATTERN, videoTag);
   }
