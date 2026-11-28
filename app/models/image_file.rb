@@ -37,16 +37,19 @@ class ImageFile < ApplicationRecord
     super
   end
 
-  # The files the media library takes, and the ones a page plays in a player
-  # (a video, or an MP3 in an audio player) rather than shows as a picture.
+  # The files the media library takes. Videos and MP3s play in a player and
+  # PDFs open in a viewer; pages show all three (the "viewer types") rather
+  # than a picture.
   PICTURE_TYPES = %w[
     image/jpeg image/png image/gif image/bmp image/webp image/svg+xml image/tiff
     image/x-icon image/vnd.microsoft.icon image/heic
   ].freeze
   VIDEO_TYPE = "video/mp4".freeze
   AUDIO_TYPE = "audio/mpeg".freeze
+  PDF_TYPE = "application/pdf".freeze
   PLAYABLE_TYPES = [ VIDEO_TYPE, AUDIO_TYPE ].freeze
-  MEDIA_TYPES = (PICTURE_TYPES + PLAYABLE_TYPES).freeze
+  VIEWER_TYPES = (PLAYABLE_TYPES + [ PDF_TYPE ]).freeze
+  MEDIA_TYPES = (PICTURE_TYPES + VIEWER_TYPES).freeze
 
   before_validation :set_mime_type_from_file
 
@@ -57,10 +60,11 @@ class ImageFile < ApplicationRecord
   scope :jpegs_with_captions_in_an_image_group, ->() { where.not(group: nil).where.not(caption: nil).where(mime_type: 'image/jpeg') }
   scope :by_image_group, ->(group) { where(group: group).order(:slide_order) }
   scope :by_name, ->(name) { where(name: name) }
-  scope :images, ->() { where.not(mime_type: PLAYABLE_TYPES).distinct.order(:name).pluck(:name) }
+  scope :images, ->() { where.not(mime_type: VIEWER_TYPES).distinct.order(:name).pluck(:name) }
   scope :groups, ->() { all.distinct.order(:group).pluck(:group) }
-  # Videos and MP3s: both are chosen as VideoImage:"name" and play in a player.
-  scope :videos, ->() { where(mime_type: PLAYABLE_TYPES).distinct.order(:name).pluck(:name) }
+  # Videos, MP3s and PDFs: all are chosen as VideoImage:"name" and open in the
+  # page's player (a PDF in its viewer).
+  scope :videos, ->() { where(mime_type: VIEWER_TYPES).distinct.order(:name).pluck(:name) }
 
   def self.ransackable_attributes(auth_object = nil)
     %w[ name group caption description ]
@@ -74,7 +78,11 @@ class ImageFile < ApplicationRecord
 
   def audio? = mime_type == AUDIO_TYPE
 
+  def pdf? = mime_type == PDF_TYPE
+
   def playable? = PLAYABLE_TYPES.include?(mime_type)
+
+  def opens_in_viewer? = VIEWER_TYPES.include?(mime_type)
 
   def image_url
     rails_blob_path(image.respond_to?(:blob) ? image.blob : image, only_path: true, script_name: SiteContext.mount_path.to_s) if image.attached?
@@ -110,7 +118,7 @@ class ImageFile < ApplicationRecord
     return unless image.attached? && new_file?
     return if MEDIA_TYPES.include?(mime_type)
 
-    errors.add(:base, "The file must be a picture, an MP4 video or an MP3.")
+    errors.add(:base, "The file must be a picture, an MP4 video, an MP3 or a PDF.")
   end
 
   def verify_checksum

@@ -19,15 +19,17 @@ const RenderSingleImage = ({
 
   const isVideo        = /\.mp4(?:$|[?#])/i.test(image);
   const isAudio        = /\.mp3(?:$|[?#])/i.test(image);
+  const isPdf          = /\.pdf(?:$|[?#])/i.test(image);
   const hasDescription = isPresent(content);
-  // An MP3's link is its own file; a link around the player would open the
-  // file when its controls are clicked.
-  const hasLink        = isPresent(link) && !isAudio;
+  // An MP3's or a PDF's link is its own file; a link around the player or the
+  // viewer would open the file when its controls are clicked.
+  const hasLink        = isPresent(link) && !isAudio && !isPdf;
   const hasCaption     = isPresent(options?.image_caption);
   let contents;
 
   if (isVideo) contents = renderVideo(image);
   else if (isAudio) contents = renderAudio(image);
+  else if (isPdf) contents = renderPdf(image, options);
   else contents = renderImage(image, options);
 
   if (hasCaption) contents = addCaption(contents, options.image_caption, options);
@@ -46,6 +48,19 @@ function renderVideo(image) {
 function renderAudio(image) {
   return (
       <audio controls preload="metadata" style={{ width: "100%" }} src={image}/>
+  );
+}
+
+// The PDF in the browser's own viewer, with a link for browsers (most phones)
+// that show only its first page or none at all.
+function renderPdf(image, options) {
+  const title = captionText(options?.image_caption || "") || "PDF document";
+
+  return (
+      <div className="pdf-viewer">
+        <iframe src={image} title={title} loading="lazy" style={{ width: "100%", height: "75vh", border: 0, ...options?.image_styles }}/>
+        <a href={image} target="_blank" rel="noopener noreferrer">Open the PDF in a new tab</a>
+      </div>
   );
 }
 

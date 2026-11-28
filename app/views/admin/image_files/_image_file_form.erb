@@ -21,9 +21,9 @@
     <div class="mb-3">
       <%= form.label :image, "Upload Image*" %>
       <%= form.file_field :image, required: (!controller.get_item&.persisted? || !controller.get_item.image.attached?), class: "form-control",
-                          accept: "image/*,video/mp4,audio/mpeg,.mp3", aria: { describedby: "image-file-type-help" } %>
+                          accept: "image/*,video/mp4,audio/mpeg,.mp3,application/pdf,.pdf", aria: { describedby: "image-file-type-help" } %>
       <div id="image-file-type-help" class="form-text">
-        A picture, an MP4 video or an MP3. The type is taken from the file<%= ": #{form.object.mime_type}" if form.object.mime_type.present? %>.
+        A picture, an MP4 video, an MP3 or a PDF. The type is taken from the file<%= ": #{form.object.mime_type}" if form.object.mime_type.present? %>.
       </div>
     </div>
 

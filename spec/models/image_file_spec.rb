@@ -54,10 +54,22 @@ RSpec.describe ImageFile, type: :model do
       expect(image_file.reload.mime_type).to eq("image/jpeg")
     end
 
-    it "must be a picture, an MP4 video or an MP3" do
+    it "must be a picture, an MP4 video, an MP3 or a PDF" do
       image_file = ImageFile.new(name: "Notes", image: text)
       expect(image_file.valid?).to be false
-      expect(image_file.errors[:base]).to include("The file must be a picture, an MP4 video or an MP3.")
+      expect(image_file.errors[:base]).to include("The file must be a picture, an MP4 video, an MP3 or a PDF.")
+    end
+
+    it "takes PDFs, listed with the videos and shown in a viewer" do
+      pdf = fixture_file_upload(Rails.root.join('spec/fixtures/files/short-notes.pdf'), 'application/pdf')
+      ImageFile.create!(name: "Notes", image: pdf)
+      ImageFile.create!(name: "Picture", image: valid_image)
+      notes = ImageFile.find_by!(name: "Notes")
+      expect(notes.mime_type).to eq("application/pdf")
+      expect(notes).to be_pdf.and be_opens_in_viewer
+      expect(notes).not_to be_playable
+      expect(ImageFile.videos).to eq([ "Notes" ])
+      expect(ImageFile.images).to eq([ "Picture" ])
     end
 
     it "lists MP3s with the videos, not the pictures" do

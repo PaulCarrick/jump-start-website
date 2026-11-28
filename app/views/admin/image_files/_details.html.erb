@@ -7,6 +7,9 @@
     <video src="<%= image_file.image_url %>" controls preload="metadata"></video>
   <% elsif image_file.audio? %>
     <audio src="<%= image_file.image_url %>" controls preload="metadata"></audio>
+  <% elsif image_file.pdf? %>
+    <iframe src="<%= image_file.image_url %>" title="<%= image_file.name %>" loading="lazy"></iframe>
+    <a class="admin-media-open" href="<%= image_file.image_url %>" target="_blank" rel="noopener">Open the PDF in a new tab</a>
   <% else %>
     <a href="<%= image_file.image_url %>" target="_blank" rel="noopener" title="Open full size">
       <img src="<%= image_file.image_url %>" alt="<%= strip_tags(image_file.caption.to_s).squish.presence || image_file.name %>">

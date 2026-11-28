@@ -25,5 +25,10 @@ RSpec.describe 'Temporal draft image uploads', type: :request do
       name: 'Draft tune', image: fixture_file_upload('short-tune.mp3', 'audio/mpeg')
     } }
     expect(ImageFile.find_by!(name: 'Draft tune').mime_type).to eq('audio/mpeg')
+
+    post admin_image_files_path, params: { image_file: {
+      name: 'Draft notes', image: fixture_file_upload('short-notes.pdf', 'application/pdf')
+    } }
+    expect(ImageFile.find_by!(name: 'Draft notes').mime_type).to eq('application/pdf')
   end
 end
