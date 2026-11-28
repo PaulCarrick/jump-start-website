@@ -186,7 +186,7 @@ class PagesController < ApplicationController
 
       video_tag = view_context.link_to(label,
                                        '#',
-                                       onclick: "showVideoPlayer('#{image_url}')")
+                                       onclick: "showVideoPlayer('#{image_url}', '#{image_file&.mime_type}')")
       content.description.gsub!(VIDEO_IMAGE_PATTERN, video_tag)
     end
   end

@@ -1,11 +1,8 @@
 # /app/controllers/admin/image_files
 
 class Admin::ImageFilesController < Admin::AbstractAdminController
-  # What the upload area accepts: the types the image form offers.
-  UPLOAD_TYPES = %w[
-    image/jpeg image/png image/gif image/bmp image/webp image/svg+xml image/tiff
-    image/x-icon image/vnd.microsoft.icon image/heic video/mp4
-  ].freeze
+  # What the upload area accepts: pictures, MP4 videos and MP3s.
+  UPLOAD_TYPES = ImageFile::MEDIA_TYPES
   MAX_UPLOAD_FILES = 20
 
   def index
@@ -46,7 +43,7 @@ class Admin::ImageFilesController < Admin::AbstractAdminController
     files.first(MAX_UPLOAD_FILES).each do |file|
       type = Marcel::MimeType.for(file.tempfile, name: file.original_filename)
       unless UPLOAD_TYPES.include?(type)
-        skipped << "#{file.original_filename} (not an image or MP4 video)"
+        skipped << "#{file.original_filename} (not an image, MP4 video or MP3)"
         next
       end
 

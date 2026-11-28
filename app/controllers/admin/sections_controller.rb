@@ -196,9 +196,9 @@ class Admin::SectionsController < Admin::AbstractAdminController
 
   def setup_options
     @content_types = Section.distinct.order(:content_type).pluck(:content_type)
-    @images        = ImageFile.where.not(mime_type: "video/mp4").distinct.order(:name).pluck(:name)
+    @images        = ImageFile.images
     @groups        = ImageFile.distinct.order(:group).pluck(:group)
-    @videos        = ImageFile.where(mime_type: "video/mp4").distinct.order(:name).pluck(:name)
+    @videos        = ImageFile.videos
   end
 
   def set_item(create = false, create_params = {})

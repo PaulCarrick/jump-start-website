@@ -149,9 +149,9 @@ class Admin::CellsController < Admin::AbstractAdminController
 
   def setup_options
     @section_names = Section.distinct.order(:section_name).pluck(:section_name)
-    @images        = ImageFile.where.not(mime_type: "video/mp4").distinct.order(:name).pluck(:name)
+    @images        = ImageFile.images
     @groups        = ImageFile.distinct.order(:group).pluck(:group)
-    @videos        = ImageFile.where(mime_type: "video/mp4").distinct.order(:name).pluck(:name)
+    @videos        = ImageFile.videos
   end
 
   def get_params

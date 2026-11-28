@@ -3,8 +3,10 @@
 <div class="admin-media-preview">
   <% if !image_file.image.attached? %>
     <span class="admin-media-missing">No file</span>
-  <% elsif image_file.mime_type == "video/mp4" %>
+  <% elsif image_file.video? %>
     <video src="<%= image_file.image_url %>" controls preload="metadata"></video>
+  <% elsif image_file.audio? %>
+    <audio src="<%= image_file.image_url %>" controls preload="metadata"></audio>
   <% else %>
     <a href="<%= image_file.image_url %>" target="_blank" rel="noopener" title="Open full size">
       <img src="<%= image_file.image_url %>" alt="<%= strip_tags(image_file.caption.to_s).squish.presence || image_file.name %>">

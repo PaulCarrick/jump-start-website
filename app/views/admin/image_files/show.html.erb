@@ -8,8 +8,8 @@
           <%= raw(image_file.caption) %>
         </div>
         <div class="row text-center">
-          <% if image_file.mime_type === "video/mp4" %>
-            <a href="#" onclick="showVideoPlayer('<%= image_file.image_url %>')">
+          <% if image_file.playable? %>
+            <a href="#" onclick="showVideoPlayer('<%= image_file.image_url %>', '<%= image_file.mime_type %>')">
               <%= image_file.name %>
             </a>
           <% else %>
@@ -99,6 +99,7 @@
     <div id="videoPlayer" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8); z-index: 1000;">
       <div style="position: relative; width: 80%; max-width: 800px; margin: 50px auto; background: #fff; padding: 20px; border-radius: 10px;">
         <video id="videoElement" controls style="width: 100%;"></video>
+        <audio id="audioElement" controls style="width: 100%; display: none;"></audio>
         <button type="button" class="btn btn-danger" onclick="closeVideoPlayer()" style="display: block; margin: 20px auto;">
           Close
         </button>

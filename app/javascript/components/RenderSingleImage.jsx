@@ -17,13 +17,17 @@ const RenderSingleImage = ({
                            }) => {
   if (!image) return null; // Can't render image if it's not there.
 
-  const isVideo        = image.includes(".mp4");
+  const isVideo        = /\.mp4(?:$|[?#])/i.test(image);
+  const isAudio        = /\.mp3(?:$|[?#])/i.test(image);
   const hasDescription = isPresent(content);
-  const hasLink        = isPresent(link);
+  // An MP3's link is its own file; a link around the player would open the
+  // file when its controls are clicked.
+  const hasLink        = isPresent(link) && !isAudio;
   const hasCaption     = isPresent(options?.image_caption);
   let contents;
 
   if (isVideo) contents = renderVideo(image);
+  else if (isAudio) contents = renderAudio(image);
   else contents = renderImage(image, options);
 
   if (hasCaption) contents = addCaption(contents, options.image_caption, options);
@@ -36,6 +40,12 @@ const RenderSingleImage = ({
 function renderVideo(image) {
   return (
       <video id="videoElement" controls style={{ width: "100%" }} src={image}/>
+  );
+}
+
+function renderAudio(image) {
+  return (
+      <audio controls preload="metadata" style={{ width: "100%" }} src={image}/>
   );
 }
 

@@ -188,10 +188,10 @@ A small preview of the column sits under the tabs. **Delete this column** remove
 1. Open the page's workspace and click the column's name in the outline. A picture column opens on the **Image** tab; for any other column, choose the **Image** tab.
 2. Click **Picture, slide show or video**. The list has three parts:
    - **Slide shows (image groups)**: every image group, with how many pictures it has. The column shows them one after another, in the group's slide order (set it in Media; see [How to put a group's pictures in order](#how-to-put-a-group-s-pictures-in-order)).
-   - **Videos**: the MP4 videos in Media. The column shows the video with play controls.
+   - **Videos and audio**: the MP4 videos and MP3s in Media. The column shows a video with play controls, and an MP3 in an audio player.
    - **Pictures**: every picture in Media.
 3. Choose one, or type part of its name to find it. The line under the list says what the column will show.
-4. To give the pictures rounded corners, tick **Round the picture corners** (for a slide show, **Round the corners of the group's pictures**). It is not offered for videos.
+4. To give the pictures rounded corners, tick **Round the picture corners** (for a slide show, **Round the corners of the group's pictures**). It is not offered for videos or MP3s.
 5. Choose **Save Column**, then publish.
 
 **Remove** takes the picture, slide show or video off the column (the file stays in Media). **New Image** uploads a new file without leaving the page; it then appears in the list.
@@ -384,7 +384,7 @@ The text editor works like a word processor: use its toolbar for headings, **bol
 - **Switch to HTML View** shows the page's code (HTML) for advanced editing. Use it only if you know HTML, then switch back and check the result.
 - Formatting fields (the **Layout** tab) offer pickers for margins, colours from the site's palette, and classes. **Switch to Formatting Mode** shows the raw CSS classes and styles.
 - Some content uses **Show More** and **Show Less** to hide part of a project until it is clicked. Check both the closed and the open view on the site. When sections are styled as rounded boxes, an open Show More and the sections it opened join into one box.
-- To link a video stored in Media, type `VideoImage:"name"` in a column's text, using the video's name. The page shows a link, labelled with the video's caption, that plays it.
+- To link a video or an MP3 stored in Media, type `VideoImage:"name"` in a column's text, using the file's name. The page shows a link, labelled with the file's caption, that opens it in a player (an audio player for an MP3).
 
 ### How to check spelling and grammar
 
@@ -407,7 +407,7 @@ The check is done by LanguageTool, a free, open-source checker. The text is sent
 
 ### The media library
 
-Choose **Media** in the sidebar. Files are shown as thumbnails, newest first, 24 to a page. Videos show a ▶ mark; hidden files are faded.
+Choose **Media** in the sidebar. Files are shown as thumbnails, newest first, 24 to a page. Videos show a ▶ mark and MP3s a ♪; hidden files are faded. The details of a video or an MP3 include a player.
 
 ![Media: the upload area, search, group chips and thumbnails](../public/admin-help/media-library.webp)
 
@@ -442,16 +442,16 @@ A group's pictures are shown as a slide show, in their slide order. To change it
 
 Hidden pictures stay in the list, faded, so their place is kept. Uploading to a group adds the new pictures at the end; drag them into place afterwards.
 
-### How to upload pictures or videos
+### How to upload pictures, videos or MP3s
 
 1. Choose **Media**.
-2. Drop the files on the area that says **Drop images or MP4 videos here**, or choose **choose files**. Up to 20 at once.
+2. Drop the files on the area that says **Drop images, MP4 videos or MP3s here**, or choose **choose files**. Up to 20 at once.
 3. To add them to a slide show, type the group's name in **Add to group (optional)**.
 4. Choose **Upload**.
 
-Each file is named after itself without its extension (`garden.jpg` becomes `garden`). If the name is taken it gets "-2", "-3" and so on, because pages find pictures by name. Anything that is not a picture or an MP4 video is skipped with a message.
+Each file is named after itself without its extension (`garden.jpg` becomes `garden`). If the name is taken it gets "-2", "-3" and so on, because pages find pictures by name. Anything that is not a picture, an MP4 video or an MP3 is skipped with a message. The file's type is worked out from the file itself, so there is nothing to choose.
 
-**New Image** (top right) adds one file with its caption and description on the full form. A picture's name cannot be changed later, because pages refer to it.
+**New Image** (top right) adds one file with its caption and description on the full form; it too takes the file's type from the file. A picture's name cannot be changed later, because pages refer to it.
 
 ### How to upload while editing a column
 

@@ -42,7 +42,18 @@ RSpec.describe 'Media library', type: :request do
       expect(flash[:notice]).to eq('Uploaded 2 files to the group garden.')
     end
 
-    it 'skips files that are not images or MP4 videos, whatever they claim to be' do
+    it 'takes MP3s, which play in an audio player' do
+      post admin_upload_image_files_path, params: { files: [ upload_file('short-tune.mp3', 'audio/mpeg') ] }
+      tune = ImageFile.find_by!(name: 'short-tune')
+      expect(tune.mime_type).to eq('audio/mpeg')
+      expect(ImageFile.videos).to include('short-tune')
+
+      get admin_image_files_path(selected: tune.id)
+      expect(response.body).to include('<audio src="')
+      expect(response.body).to include('Drop images, MP4 videos or MP3s here')
+    end
+
+    it 'skips files that are not images, MP4 videos or MP3s, whatever they claim to be' do
       text = Tempfile.new([ 'notes', '.txt' ])
       text.write('plain text, not a picture')
       text.rewind
@@ -52,7 +63,7 @@ RSpec.describe 'Media library', type: :request do
         }
       end.to change(ImageFile, :count).by(1)
       expect(ImageFile.find_by!(name: 'introduction-to-pact').mime_type).to eq('video/mp4')
-      expect(flash[:error]).to include('not an image or MP4 video')
+      expect(flash[:error]).to include('not an image, MP4 video or MP3')
     ensure
       text&.close!
     end

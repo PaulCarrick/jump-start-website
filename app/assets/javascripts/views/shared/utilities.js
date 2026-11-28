@@ -146,28 +146,41 @@ function checkJSON(field, jsonText) {
   return results;
 }
 
-function showVideoPlayer(src) {
+// Plays a video, or an MP3 in the player's audio element (a video element
+// would show an empty black box above the audio controls). The type is the
+// file's MIME type; without it, an address ending in .mp3 is audio.
+function showVideoPlayer(src, mimeType) {
   const videoPlayer  = document.getElementById('videoPlayer');
   const videoElement = document.getElementById('videoElement');
+  const audioElement = document.getElementById('audioElement');
 
   if (!(videoPlayer && videoElement))
     return;
 
-  videoElement.src          = src;
+  const isAudio       = audioElement && (mimeType ? mimeType.startsWith('audio/') : /\.mp3(?:$|[?#])/i.test(src));
+  const playerElement = isAudio ? audioElement : videoElement;
+
+  videoElement.style.display = isAudio ? 'none' : '';
+  if (audioElement) audioElement.style.display = isAudio ? '' : 'none';
+
+  playerElement.src         = src;
   videoPlayer.style.display = 'block';
 }
 
 function closeVideoPlayer() {
-  // Get the video player div and video element
-  const videoPlayer  = document.getElementById('videoPlayer');
-  const videoElement = document.getElementById('videoElement');
+  const videoPlayer = document.getElementById('videoPlayer');
 
-  if (!(videoPlayer && videoElement))
+  if (!videoPlayer)
     return;
 
-  videoElement.pause();
+  [ document.getElementById('videoElement'), document.getElementById('audioElement') ].forEach(element => {
+    if (!element) return;
 
-  videoElement.src          = '';
+    element.pause();
+    element.removeAttribute('src');
+    element.load();
+  });
+
   videoPlayer.style.display = 'none';
 }
 
