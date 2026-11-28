@@ -246,20 +246,20 @@ function renderAttributes(formatting: Record<string, any>, setValue: any) {
   return (
     <>
       <div className="row mb-2">
-        <label htmlFor="imageClasses" className="col-2 d-flex align-items-center">Image Classes:</label>
+        <label htmlFor="imageClasses" className="col-2 d-flex align-items-center">Media Classes:</label>
         <div className="col-10">
           <input id="imageClasses" className="form-control" value={formatting.image_classes || ""}
             aria-describedby="imageClassesHelp" onChange={event => setValue(event.target.value, "image_classes")} />
-          <div id="imageClassesHelp" className="form-text">Example: rounded shadow. Leave blank for no additional image classes.</div>
+          <div id="imageClassesHelp" className="form-text">Example: rounded shadow. Leave blank for no additional media classes.</div>
         </div>
       </div>
       <div className="row mb-2">
-        <label htmlFor="imageStyles" className="col-2 d-flex align-items-center">Image Styles:</label>
+        <label htmlFor="imageStyles" className="col-2 d-flex align-items-center">Media Styles:</label>
         <div className="col-10">
           <input id="imageStyles" className="form-control" value={styleText(formatting.image_styles)}
             aria-describedby="imageStylesHelp"
             onChange={event => setValue(event.target.value, "image_styles")} />
-          <div id="imageStylesHelp" className="form-text">Applies directly to the image. Example: max-width: 400px; border-radius: 12px;</div>
+          <div id="imageStylesHelp" className="form-text">Applies directly to the media. Example: max-width: 400px; border-radius: 12px;</div>
         </div>
       </div>
       <div className="row">
@@ -343,9 +343,9 @@ function renderAttributes(formatting: Record<string, any>, setValue: any) {
 export function formattingOptions(formattingData: Record<string, any>) {
   const fields = [];
   if (!isPresent(formattingData?.image_classes))
-    fields.push({ label: "Image Classes", value: "image_classes" });
+    fields.push({ label: "Media Classes", value: "image_classes" });
   if (!isPresent(formattingData?.image_styles))
-    fields.push({ label: "Image Styles", value: "image_styles" });
+    fields.push({ label: "Media Styles", value: "image_styles" });
 
   if (!isPresent(formattingData?.container_classes))
     fields.push({ label: "Container Classes", value: "container_classes" });
@@ -357,10 +357,10 @@ export function formattingOptions(formattingData: Record<string, any>) {
     fields.push({ label: "Styles", value: "styles" });
 
   if (!isPresent(formattingData?.image_caption))
-    fields.push({ label: "Image Caption", value: "image_caption" });
+    fields.push({ label: "Media Caption", value: "image_caption" });
 
   if (!isPresent(formattingData?.caption_position))
-    fields.push({ label: "Image Caption Position", value: "caption_position" });
+    fields.push({ label: "Media Caption Position", value: "caption_position" });
 
   if (!isPresent(formattingData?.caption_classes))
     fields.push({ label: "Caption Classes", value: "caption_classes" });

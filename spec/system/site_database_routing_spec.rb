@@ -48,9 +48,9 @@ RSpec.describe 'Browser navigation within a site database', type: :system do
     # The admin frame's Publish button stays inside the site's mount.
     expect(page).to have_css('a.admin-publish-button[href="/browser-site/admin/publishing"]')
     within('#cellPreview') { expect(page).to have_link('Local home', href: '/browser-site/home') }
-    click_button 'New Image'
+    click_button 'New Media'
     expect(page).to have_css('iframe[src^="/browser-site/admin/image_files/new"]')
-    within_frame(find('iframe[title="New Image form"]')) do
+    within_frame(find('iframe[title="New Media form"]')) do
       expect(page).to have_field('image_file[name]')
     end
     within('dialog') { click_button 'Cancel' }

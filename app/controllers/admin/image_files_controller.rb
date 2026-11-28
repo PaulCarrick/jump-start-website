@@ -5,6 +5,16 @@ class Admin::ImageFilesController < Admin::AbstractAdminController
   UPLOAD_TYPES = ImageFile::MEDIA_TYPES
   MAX_UPLOAD_FILES = 20
 
+  # The admin calls these files media (pictures, videos, MP3s and PDFs), so
+  # messages and titles say "Media" rather than the model's name.
+  def model_title
+    "Media File"
+  end
+
+  def class_title
+    "Media"
+  end
+
   def index
     if params[:image_picker_complete] == "true"
       render :picker_complete, layout: false

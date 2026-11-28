@@ -50,7 +50,7 @@
           <%= sortable_column('Order:', 'section_order', "sections") %>
         </div>
         <div class="col-4">
-          <%= sortable_column('Image:', 'image', "sections") %>
+          <%= sortable_column('Media:', 'image', "sections") %>
         </div>
         <div class="col-2">
           <%= sortable_column('URL:', 'link', "sections") %>
@@ -103,7 +103,7 @@
     </div>
     <div class="row mb-2">
       <div class="col-2">
-        <%= form.label :image_cont, "Image", class: "form-label" %>
+        <%= form.label :image_cont, "Media", class: "form-label" %>
       </div>
       <div class="col-4">
         <%= form.search_field :image_cont, style: "min-width: 100%;" %>

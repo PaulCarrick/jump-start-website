@@ -43,7 +43,7 @@ interface EditorOptions {
 
 const CELL_EDITOR_TABS = [
   ["content", "Content"],
-  ["image", "Image"],
+  ["image", "Media"],
   ["layout", "Layout"],
   ["advanced", "Advanced"],
 ] as const;

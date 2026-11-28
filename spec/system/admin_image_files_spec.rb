@@ -37,7 +37,7 @@ RSpec.describe "Admin Image Files", type: :system do
     before { visit admin_image_files_path }
 
     it "displays the correct title" do
-      expect(page).to have_title("#{site_setup.site_name} - Admin Dashboard: Image Files")
+      expect(page).to have_title("#{site_setup.site_name} - Admin Dashboard: Media")
     end
 
     it "lists all image files with their attributes" do
@@ -60,7 +60,7 @@ RSpec.describe "Admin Image Files", type: :system do
     end
 
     it "navigates to the new image file page" do
-      click_link "New Image"
+      click_link "New Media"
       expect(page).to have_current_path(new_admin_image_file_path)
     end
   end
@@ -69,7 +69,7 @@ RSpec.describe "Admin Image Files", type: :system do
     before { visit new_admin_image_file_path }
 
     it "displays the correct title" do
-      expect(page).to have_title("#{site_setup.site_name} - Admin Dashboard: Image Files")
+      expect(page).to have_title("#{site_setup.site_name} - Admin Dashboard: Media")
     end
 
     it "creates a new image file" do
@@ -81,7 +81,7 @@ RSpec.describe "Admin Image Files", type: :system do
       fill_in "image_file[slide_order]", with: 2
       fill_in_quill_editor("image-file-caption", with: "New Caption")
       fill_in_quill_editor("image-file-description", with: "New Description")
-      click_button "Save Image"
+      click_button "Save Media"
 
       expect(page).to have_current_path(admin_image_files_path)
       expect(page).to have_content("New Image")
@@ -92,7 +92,7 @@ RSpec.describe "Admin Image Files", type: :system do
     before { visit edit_admin_image_file_path(image_file) }
 
     it "displays the correct title" do
-      expect(page).to have_title("#{site_setup.site_name} - Admin Dashboard: Image Files")
+      expect(page).to have_title("#{site_setup.site_name} - Admin Dashboard: Media")
     end
 
     it "pre-fills the form with existing data" do
@@ -103,10 +103,10 @@ RSpec.describe "Admin Image Files", type: :system do
 
     it "updates an image file successfully" do
       fill_in_quill_editor("image-file-caption", with: "New Caption")
-      click_button "Save Image"
+      click_button "Save Media"
 
       expect(page).to have_current_path(admin_image_files_path)
-      expect(page).to have_content("Image File updated successfully.")
+      expect(page).to have_content("Media File updated successfully.")
     end
   end
 
@@ -121,7 +121,7 @@ RSpec.describe "Admin Image Files", type: :system do
       accept_confirm do
         click_button "Delete this file"
       end
-      expect(page).to have_content("Image File deleted successfully.")
+      expect(page).to have_content("Media File deleted successfully.")
       expect(page).not_to have_content("Test Image")
     end
   end

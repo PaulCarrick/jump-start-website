@@ -60,7 +60,7 @@ RSpec.describe "Page workspace", type: :system do
     visit admin_page_workspace_path(page_record, cell: intro_cell.id)
     within(".workspace-panel") do
       expect(page).to have_button("Content")
-      expect(page).to have_button("Image")
+      expect(page).to have_button("Media")
       expect(page).to have_button("Layout")
       expect(page).to have_button("Advanced")
       expect(page).to have_button("Switch to HTML View **")

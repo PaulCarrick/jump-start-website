@@ -28,7 +28,7 @@ export default class extends Controller {
   async backup() {
     const databases = this.databaseTargets.filter((box) => box.checked).map((box) => box.value)
     const images = this.imagesTarget.checked
-    if (databases.length === 0 && !images) return this.message("Choose at least one database or the pictures.", "warning")
+    if (databases.length === 0 && !images) return this.message("Choose at least one database or the media.", "warning")
     if (!(await this.chooseFolder())) return
     const answer = await this.post(this.startUrlValue, { databases, images })
     if (answer.error) return this.message(answer.error, "danger")
@@ -81,7 +81,7 @@ export default class extends Controller {
         await new Promise((resolve) => setTimeout(resolve, 1500))
       }
       this.message("Your browser is downloading the files. When they have finished, choose Delete the copy on the server. " +
-                   "A very large pictures file may not download completely this way: Chrome or Edge saves it reliably.", "info")
+                   "A very large media file may not download completely this way: Chrome or Edge saves it reliably.", "info")
     }
   }
 
@@ -150,7 +150,7 @@ export default class extends Controller {
             choice.addEventListener("change", () => this.checkRestore())
             line.append(choice)
           } else {
-            line.textContent = `${item.file} replaces the pictures and uploaded files`
+            line.textContent = `${item.file} replaces the media and other uploaded files`
           }
           this.planTarget.appendChild(line)
         }

@@ -188,7 +188,7 @@ export function selectSectionTemplates(value: string, setValue: (newValue: strin
         <div className="col-5">
           {renderSelect("section_templates", value, [
             { label: "Text Only", value: "text-single" },
-            { label: "Image Only", value: "image-single" },
+            { label: "Media Only", value: "image-single" },
             { label: "Dual Column - Text Left", value: "text-left" },
             { label: "Dual Column - Text Right", value: "text-right" },
             { label: "Three Column", value: "three-column" },

@@ -24,7 +24,7 @@ const cell = { id: 4, cell_name: 'intro', section_name: 'garden', content: '<p>H
 describe('the column editor in the page workspace', () => {
   it('groups the fields into Content, Image, Layout and Advanced tabs', () => {
     render(<CellEditor cell={cell} editorOptions={{ tabbed: true }} />);
-    expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Content', 'Image', 'Layout', 'Advanced']);
+    expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Content', 'Media', 'Layout', 'Advanced']);
     expect(shown(screen.getByText('Link field'))).toBe(true);
     expect(shown(screen.getByText('Image picker'))).toBe(false);
 
@@ -45,7 +45,7 @@ describe('the column editor in the page workspace', () => {
 
   it('opens an image column on the Image tab', () => {
     render(<CellEditor cell={{ ...cell, content: null, image: 'ImageFile:rose' }} editorOptions={{ tabbed: true }} />);
-    expect(screen.getByRole('tab', { name: 'Image' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tab', { name: 'Media' }).getAttribute('aria-selected')).toBe('true');
     expect(shown(screen.getByText('Image picker'))).toBe(true);
   });
 

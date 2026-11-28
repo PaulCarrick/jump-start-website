@@ -11,10 +11,10 @@ RSpec.describe 'Image formatting in columns', type: :system do
     cell = create(:cell, cell_type: 'image', image: "ImageFile:#{image.name}", link: nil,
                   formatting: { classes: 'col-lg-7 mb-3' })
     visit edit_admin_cell_path(cell)
-    expect(page).to have_field('Image Styles:', with: '')
-    find_field('Image Classes:').send_keys('rounded shadow')
-    fill_in 'Image Styles:', with: ''
-    find_field('Image Styles:').send_keys('max-width: 400px; border-radius: 12px;')
+    expect(page).to have_field('Media Styles:', with: '')
+    find_field('Media Classes:').send_keys('rounded shadow')
+    fill_in 'Media Styles:', with: ''
+    find_field('Media Styles:').send_keys('max-width: 400px; border-radius: 12px;')
     expect(page).to have_css('#cellPreview img.img-fluid.rounded.shadow[style*="max-width: 400px"][style*="border-radius: 12px"]')
     click_button 'Save Column'
     expect(page).to have_current_path(admin_cells_path, ignore_query: true)
@@ -27,9 +27,9 @@ RSpec.describe 'Image formatting in columns', type: :system do
     create(:cell, section: section, cell_type: 'image', image: "ImageFile:#{image.name}", link: nil)
     visit edit_admin_section_path(section)
     click_link 'Edit Column'
-    find_field('Image Classes:').send_keys('rounded shadow')
-    find_field('Image Styles:').send_keys('border-radius: 12px;')
-    expect(page).to have_field('Image Classes:', with: 'rounded shadow')
-    expect(page).to have_field('Image Styles:', with: 'border-radius: 12px;')
+    find_field('Media Classes:').send_keys('rounded shadow')
+    find_field('Media Styles:').send_keys('border-radius: 12px;')
+    expect(page).to have_field('Media Classes:', with: 'rounded shadow')
+    expect(page).to have_field('Media Styles:', with: 'border-radius: 12px;')
   end
 end

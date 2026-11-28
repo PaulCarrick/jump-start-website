@@ -71,7 +71,7 @@ module AdminNavigationHelper
     when MenuItem then "Header menu: #{record.label}"
     when FooterItem then "Footer: #{record.label}"
     when BlogPost then "Blog post: #{record.title}"
-    when ImageFile then "Image: #{record.name}"
+    when ImageFile then "Media: #{record.name}"
     when User then "User: #{record.email}"
     when SiteSetup then "Settings: #{record.configuration_name}"
     when PostComment then "Comment: #{record.title}"

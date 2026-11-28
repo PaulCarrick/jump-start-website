@@ -21,7 +21,7 @@ RSpec.describe 'Choosing a picture, slide show or video for a column', type: :sy
 
   def open_image_tab
     visit admin_page_workspace_path(page_record, cell: column.id)
-    within('.workspace-panel') { click_button 'Image' }
+    within('.workspace-panel') { click_button 'Media' }
   end
 
   def choose_media(text)
@@ -52,20 +52,20 @@ RSpec.describe 'Choosing a picture, slide show or video for a column', type: :sy
     expect(page).to have_content('A slide show of the group flowers (2 pictures), in its slide order.')
     save_column
     expect(saved_image).to eq('ImageGroup:flowers')
-    within('.workspace-panel') { click_button 'Image' } unless page.has_css?('#column-media', wait: 1)
+    within('.workspace-panel') { click_button 'Media' } unless page.has_css?('#column-media', wait: 1)
 
     choose_media 'garden-tour'
     expect(page).to have_content('The video, MP3 or PDF garden-tour, in a player (a PDF in a viewer).')
     save_column
     expect(saved_image).to eq('VideoImage:"garden-tour"')
-    within('.workspace-panel') { click_button 'Image' } unless page.has_css?('#column-media', wait: 1)
+    within('.workspace-panel') { click_button 'Media' } unless page.has_css?('#column-media', wait: 1)
 
     choose_media 'tulip'
     expect(page).to have_content('The picture tulip.')
     save_column
     expect(saved_image).to eq('ImageFile:tulip')
     expect(Cell.find(column.id).formatting.to_h).not_to have_key('slide_show_images')
-    within('.workspace-panel') { click_button 'Image' } unless page.has_css?('#column-media', wait: 1)
+    within('.workspace-panel') { click_button 'Media' } unless page.has_css?('#column-media', wait: 1)
 
     within('.column-media') { expect(page).to have_text('tulip') }
     click_button 'Remove', exact: true

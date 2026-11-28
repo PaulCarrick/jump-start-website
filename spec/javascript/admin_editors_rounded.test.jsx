@@ -57,12 +57,12 @@ describe('Round the picture corners on the Image tab', () => {
   it('rounds a group slide show and the Layout tab keeps it', () => {
     render(<CellEditor cell={{ ...cell, image: 'ImageGroup:roses', formatting: { image_classes: 'shadow' } }} editorOptions={{ tabbed: true }} />);
     fireEvent.click(screen.getByLabelText("Round the corners of the group's pictures"));
-    expect(screen.getByLabelText('Image Classes:').value).toBe('shadow rounded-3');
+    expect(screen.getByLabelText('Media Classes:').value).toBe('shadow rounded-3');
 
     // A later change on the Layout tab must not put back the old image classes.
     fireEvent.click(screen.getByRole('tab', { name: 'Layout' }));
     fireEvent.click(screen.getByLabelText('Use rounded borders'));
-    expect(screen.getByLabelText('Image Classes:').value).toBe('shadow rounded-3');
+    expect(screen.getByLabelText('Media Classes:').value).toBe('shadow rounded-3');
     expect(screen.getByLabelText("Round the corners of the group's pictures").checked).toBe(true);
   });
 

@@ -20,14 +20,14 @@ export function useImageChoices() {
   const reload = useCallback(async () => {
     try {
       const response = await siteFetch("/admin/image_files?image_picker_choices=true", { headers: { Accept: "application/json" } });
-      if (!response.ok) throw new Error("Image choices could not be refreshed. Please try again.");
+      if (!response.ok) throw new Error("Media choices could not be refreshed. Please try again.");
       const catalog: Choices = await response.json();
       cached = { location: window.location.href, choices: catalog };
       setChoices(catalog);
       window.dispatchEvent(new CustomEvent(changedEvent, { detail: catalog }));
       setError("");
     } catch {
-      setError("Image choices could not be refreshed. Please try again.");
+      setError("Media choices could not be refreshed. Please try again.");
     }
   }, []);
   return { choices, reload, error };

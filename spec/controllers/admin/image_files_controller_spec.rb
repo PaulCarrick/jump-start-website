@@ -90,7 +90,7 @@ RSpec.describe Admin::ImageFilesController, type: :controller do
         }.to change(ImageFile, :count).by(1)
 
         expect(response).to redirect_to(action: :index)
-        expect(flash[:notice]).to eq("Image File created successfully.")
+        expect(flash[:notice]).to eq("Media File created successfully.")
       end
     end
 
@@ -120,7 +120,7 @@ RSpec.describe Admin::ImageFilesController, type: :controller do
 
         expect(image_file.class.find(image_file.id).name).to eq("Updated Image")
         expect(response).to redirect_to(action: :index)
-        expect(flash[:notice]).to eq("Image File updated successfully.")
+        expect(flash[:notice]).to eq("Media File updated successfully.")
       end
     end
 
@@ -148,7 +148,7 @@ RSpec.describe Admin::ImageFilesController, type: :controller do
       }.to change(ImageFile, :count).by(-1)
 
       expect(response).to redirect_to(action: :index)
-      expect(flash[:notice]).to eq("Image File deleted successfully.")
+      expect(flash[:notice]).to eq("Media File deleted successfully.")
     end
   end
 end

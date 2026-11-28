@@ -57,7 +57,7 @@ function MediaChooser({
   // The short lists first, so slide shows and videos are not buried under
   // every picture; typing searches all three.
   const options = [
-    { label: "Slide shows (image groups)", options: groups.map((group) => ({ label: `${group}${plural(groupCounts[group])}`, value: `ImageGroup:${group}` })) },
+    { label: "Slide shows (media groups)", options: groups.map((group) => ({ label: `${group}${plural(groupCounts[group])}`, value: `ImageGroup:${group}` })) },
     { label: "Videos, audio and PDFs", options: videos.map((name) => ({ label: name, value: `VideoImage:"${name}"` })) },
     { label: "Pictures", options: images.map((name) => ({ label: name, value: `ImageFile:${name}` })) },
   ].filter((group) => group.options.length > 0);
@@ -81,7 +81,7 @@ function MediaChooser({
 
   return (
     <div className="column-media">
-      <label htmlFor="column-media" className="form-label">Picture, slide show or video</label>
+      <label htmlFor="column-media" className="form-label">Media or slide show</label>
       <Select<MediaOption, false>
         inputId="column-media"
         classNamePrefix="column-media"
@@ -90,8 +90,8 @@ function MediaChooser({
         onChange={(option) => onChoose(option?.value || "")}
         isClearable
         isSearchable
-        placeholder="Type to search pictures, groups and videos…"
-        noOptionsMessage={() => "Nothing matches. Upload it with New Image."}
+        placeholder="Type to search media and slide shows…"
+        noOptionsMessage={() => "Nothing matches. Upload it with New Media."}
       />
       <div className="form-text">{description}</div>
     </div>
@@ -261,15 +261,15 @@ export default function ImagePicker({
   } else {
     return (
       <div className="row mb-2">
-        <div className="col-2 pt-2">Image:</div>
+        <div className="col-2 pt-2">Media:</div>
         <div className="col-7">
           <div id="imageDiv">
             {renderComboBox("image", imageChoice(image), optionsHash, chooseImage)}
           </div>
-          {image && <div className="form-text mb-1">Current image: {imageChoice(image)}</div>}
+          {image && <div className="form-text mb-1">Current media: {imageChoice(image)}</div>}
           <div className="d-flex flex-wrap align-items-center gap-2 mt-1">
             <NewImageButton onReturn={reload} />
-            {image && <button type="button" className="btn btn-secondary" onClick={() => setValue('', 'image')}>Remove Image</button>}
+            {image && <button type="button" className="btn btn-secondary" onClick={() => setValue('', 'image')}>Remove Media</button>}
           </div>
           {error && <div role="alert">{error} <button type="button" className="btn btn-link" onClick={reload}>Retry</button></div>}
         </div>
