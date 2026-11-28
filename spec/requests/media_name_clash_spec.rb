@@ -21,6 +21,7 @@ RSpec.describe 'Media items with the same name', type: :request do
     publish_everything
 
     upload_draft('Do You Know Him', 'short-tune.mp3', 'audio/mpeg')
+    follow_redirect!
     expect(response.body).to include('Name is already used by another file in the media library')
     expect(ImageFile.pending_versions.count).to eq(0)
   end
@@ -28,6 +29,7 @@ RSpec.describe 'Media items with the same name', type: :request do
   it 'refuses a draft named like another draft' do
     upload_draft('Rescue Me')
     upload_draft('Rescue Me', 'short-tune.mp3', 'audio/mpeg')
+    follow_redirect!
     expect(response.body).to include('Name is already used by another file in the media library')
     expect(ImageFile.pending_versions.count).to eq(1)
   end
