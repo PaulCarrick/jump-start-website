@@ -53,7 +53,10 @@ class ImageFile < ApplicationRecord
 
   before_validation :set_mime_type_from_file
 
-  validates :name, :image, presence: true
+  # Two live media items may not share a name (the database refuses to
+  # publish the second one), so a clash is reported when the draft is saved.
+  validates :name, presence: true, uniqueness: { conditions: -> { working_or_live }, message: "is already used by another file in the media library" }
+  validates :image, presence: true
   validate :description_is_valid
   validate :file_type_is_supported
 
