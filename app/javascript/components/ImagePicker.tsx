@@ -58,7 +58,7 @@ function MediaChooser({
   // every picture; typing searches all three.
   const options = [
     { label: "Slide shows (image groups)", options: groups.map((group) => ({ label: `${group}${plural(groupCounts[group])}`, value: `ImageGroup:${group}` })) },
-    { label: "Videos and audio", options: videos.map((name) => ({ label: name, value: `VideoImage:"${name}"` })) },
+    { label: "Videos, audio and PDFs", options: videos.map((name) => ({ label: name, value: `VideoImage:"${name}"` })) },
     { label: "Pictures", options: images.map((name) => ({ label: name, value: `ImageFile:${name}` })) },
   ].filter((group) => group.options.length > 0);
   const reference = mediaReference(image);
@@ -70,7 +70,7 @@ function MediaChooser({
     const group = reference.slice("ImageGroup:".length);
     description = `A slide show of the group ${group}${plural(groupCounts[group])}, in its slide order.`;
   } else if (reference.startsWith("VideoImage:")) {
-    description = `The video or audio file ${reference.slice('VideoImage:"'.length, -1)}, with play controls.`;
+    description = `The video, MP3 or PDF ${reference.slice('VideoImage:"'.length, -1)}, in a player (a PDF in a viewer).`;
   } else if (reference.startsWith("ImageSection:")) {
     description = `The pictures of the section ${reference.slice("ImageSection:".length)}.`;
   } else if (reference.startsWith("ImageFile:")) {

@@ -146,22 +146,31 @@ function checkJSON(field, jsonText) {
   return results;
 }
 
-// Plays a video, or an MP3 in the player's audio element (a video element
-// would show an empty black box above the audio controls). The type is the
-// file's MIME type; without it, an address ending in .mp3 is audio.
+// Plays a video, an MP3 in the player's audio element (a video element would
+// show an empty black box above the audio controls), or shows a PDF in the
+// player's PDF viewer. The type is the file's MIME type; without it, the
+// address's extension decides (.mp3 is audio, .pdf a PDF).
 function showVideoPlayer(src, mimeType) {
   const videoPlayer  = document.getElementById('videoPlayer');
   const videoElement = document.getElementById('videoElement');
   const audioElement = document.getElementById('audioElement');
+  const pdfElement   = document.getElementById('pdfElement');
+  const pdfLink      = document.getElementById('pdfLink');
 
   if (!(videoPlayer && videoElement))
     return;
 
-  const isAudio       = audioElement && (mimeType ? mimeType.startsWith('audio/') : /\.mp3(?:$|[?#])/i.test(src));
-  const playerElement = isAudio ? audioElement : videoElement;
+  const isPdf   = pdfElement && (mimeType ? mimeType === 'application/pdf' : /\.pdf(?:$|[?#])/i.test(src));
+  const isAudio = !isPdf && audioElement && (mimeType ? mimeType.startsWith('audio/') : /\.mp3(?:$|[?#])/i.test(src));
+  const playerElement = isPdf ? pdfElement : (isAudio ? audioElement : videoElement);
 
-  videoElement.style.display = isAudio ? 'none' : '';
+  videoElement.style.display = (isAudio || isPdf) ? 'none' : '';
   if (audioElement) audioElement.style.display = isAudio ? '' : 'none';
+  if (pdfElement) pdfElement.style.display = isPdf ? '' : 'none';
+  if (pdfLink) {
+    pdfLink.style.display = isPdf ? '' : 'none';
+    pdfLink.href          = isPdf ? src : '#';
+  }
 
   playerElement.src         = src;
   videoPlayer.style.display = 'block';
@@ -180,6 +189,10 @@ function closeVideoPlayer() {
     element.removeAttribute('src');
     element.load();
   });
+
+  const pdfElement = document.getElementById('pdfElement');
+
+  if (pdfElement) pdfElement.removeAttribute('src');
 
   videoPlayer.style.display = 'none';
 }

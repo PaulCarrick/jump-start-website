@@ -50,10 +50,22 @@ RSpec.describe 'Media library', type: :request do
 
       get admin_image_files_path(selected: tune.id)
       expect(response.body).to include('<audio src="')
-      expect(response.body).to include('Drop images, MP4 videos or MP3s here')
+      expect(response.body).to include('Drop images, MP4 videos, MP3s or PDFs here')
     end
 
-    it 'skips files that are not images, MP4 videos or MP3s, whatever they claim to be' do
+    it 'takes PDFs, which open in a viewer' do
+      post admin_upload_image_files_path, params: { files: [ upload_file('short-notes.pdf', 'application/pdf') ] }
+      notes = ImageFile.find_by!(name: 'short-notes')
+      expect(notes.mime_type).to eq('application/pdf')
+      expect(ImageFile.videos).to include('short-notes')
+
+      get admin_image_files_path(selected: notes.id)
+      expect(response.body).to include('<iframe src="')
+      expect(response.body).to include('Open the PDF in a new tab')
+      expect(response.body).to include('class="admin-media-pdf"')
+    end
+
+    it 'skips files that are not images, MP4 videos, MP3s or PDFs, whatever they claim to be' do
       text = Tempfile.new([ 'notes', '.txt' ])
       text.write('plain text, not a picture')
       text.rewind
@@ -63,7 +75,7 @@ RSpec.describe 'Media library', type: :request do
         }
       end.to change(ImageFile, :count).by(1)
       expect(ImageFile.find_by!(name: 'introduction-to-pact').mime_type).to eq('video/mp4')
-      expect(flash[:error]).to include('not an image, MP4 video or MP3')
+      expect(flash[:error]).to include('not an image, MP4 video, MP3 or PDF')
     ensure
       text&.close!
     end

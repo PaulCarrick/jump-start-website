@@ -586,6 +586,7 @@ a.admin-card:hover { color: var(--admin-text); border-color: var(--admin-accent)
   width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex: none; pointer-events: none;
   background: var(--admin-ground); display: inline-flex; align-items: center; justify-content: center; font-size: 11px;
 }
+.admin-slide-pdf { font-size: 9px; font-weight: 700; letter-spacing: 0.02em; }
 .admin-slide-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-media { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
 @media (max-width: 900px) { .admin-media { grid-template-columns: 1fr; } .admin-media-panel { order: -1; position: static; } .admin-media-panel.is-empty { display: none; } }
@@ -600,6 +601,7 @@ a.admin-card:hover { color: var(--admin-text); border-color: var(--admin-accent)
   background: rgba(0, 0, 0, 0.6); color: #fff; display: grid; place-items: center; font-size: 12px;
 }
 .admin-media-audio { display: grid; place-items: center; height: 100%; color: var(--admin-muted); font-size: 40px; }
+.admin-media-pdf { display: grid; place-items: center; height: 100%; color: var(--admin-muted); font-size: 28px; font-weight: 700; letter-spacing: 0.05em; }
 .admin-media-missing { display: grid; place-items: center; height: 100%; color: var(--admin-muted); font-size: 13px; }
 .admin-media-meta { display: grid; padding: 6px 8px 8px; min-width: 0; }
 .admin-media-name { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -607,6 +609,8 @@ a.admin-card:hover { color: var(--admin-text); border-color: var(--admin-accent)
 .admin-media-preview { margin: -16px -16px 12px; background: var(--admin-ground); border-radius: 12px 12px 0 0; overflow: hidden; }
 .admin-media-preview img, .admin-media-preview video { display: block; width: 100%; max-height: 260px; object-fit: contain; }
 .admin-media-preview audio { display: block; width: calc(100% - 24px); margin: 24px 12px; }
+.admin-media-preview iframe { display: block; width: 100%; height: 360px; border: 0; background: #fff; }
+.admin-media-open { display: block; padding: 8px 12px; font-size: 13px; }
 .admin-media-preview .admin-media-missing { height: 120px; }
 .admin-media-facts { font-size: 14px; margin: 8px 0 12px; }
 .admin-media-facts dt { color: var(--admin-muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; margin-top: 8px; }

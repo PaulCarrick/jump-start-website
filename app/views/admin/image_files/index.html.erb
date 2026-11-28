@@ -18,11 +18,11 @@
     <%= form_tag(admin_upload_image_files_path, method: :post, multipart: true, class: "admin-dropzone",
                  data: { controller: "media-upload", turbo: false, action: "dragover->media-upload#over dragleave->media-upload#leave drop->media-upload#drop" }) do %>
       <div class="admin-dropzone-text">
-        <strong>Drop images, MP4 videos or MP3s here</strong>
+        <strong>Drop images, MP4 videos, MP3s or PDFs here</strong>
         <span>or <label for="media-upload-files" class="admin-dropzone-choose">choose files</label> — up to <%= Admin::ImageFilesController::MAX_UPLOAD_FILES %> at a time. Each is named after its file.</span>
         <span class="admin-dropzone-chosen" data-media-upload-target="chosen" aria-live="polite"></span>
       </div>
-      <%= file_field_tag "files[]", id: "media-upload-files", multiple: true, accept: "image/*,video/mp4,audio/mpeg,.mp3", class: "visually-hidden",
+      <%= file_field_tag "files[]", id: "media-upload-files", multiple: true, accept: "image/*,video/mp4,audio/mpeg,.mp3,application/pdf,.pdf", class: "visually-hidden",
                          data: { media_upload_target: "input", action: "change->media-upload#chosen" } %>
       <label class="admin-dropzone-group">
         <span>Add to group (optional)</span>
@@ -72,6 +72,8 @@
               <span class="admin-slide-thumb admin-slide-video" aria-hidden="true">▶</span>
             <% elsif image_file.image.attached? && image_file.audio? %>
               <span class="admin-slide-thumb admin-slide-audio" aria-hidden="true">♪</span>
+            <% elsif image_file.image.attached? && image_file.pdf? %>
+              <span class="admin-slide-thumb admin-slide-pdf" aria-hidden="true">PDF</span>
             <% elsif image_file.image.attached? %>
               <img class="admin-slide-thumb" src="<%= image_file.image_url %>" alt="" loading="lazy" decoding="async" draggable="false">
             <% else %>
@@ -102,6 +104,8 @@
               <% elsif image_file.audio? %>
                 <span class="admin-media-audio" aria-hidden="true">♪</span>
                 <span class="admin-media-play" aria-hidden="true">▶</span>
+              <% elsif image_file.pdf? %>
+                <span class="admin-media-pdf" aria-hidden="true">PDF</span>
               <% else %>
                 <img src="<%= image_file.image_url %>" alt="" loading="lazy" decoding="async">
               <% end %>

@@ -1,7 +1,7 @@
 # /app/controllers/admin/image_files
 
 class Admin::ImageFilesController < Admin::AbstractAdminController
-  # What the upload area accepts: pictures, MP4 videos and MP3s.
+  # What the upload area accepts: pictures, MP4 videos, MP3s and PDFs.
   UPLOAD_TYPES = ImageFile::MEDIA_TYPES
   MAX_UPLOAD_FILES = 20
 
@@ -43,7 +43,7 @@ class Admin::ImageFilesController < Admin::AbstractAdminController
     files.first(MAX_UPLOAD_FILES).each do |file|
       type = Marcel::MimeType.for(file.tempfile, name: file.original_filename)
       unless UPLOAD_TYPES.include?(type)
-        skipped << "#{file.original_filename} (not an image, MP4 video or MP3)"
+        skipped << "#{file.original_filename} (not an image, MP4 video, MP3 or PDF)"
         next
       end
 
