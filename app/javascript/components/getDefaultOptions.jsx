@@ -191,7 +191,7 @@ export function rowStyleOptions() {
           value: "text-single",
         },
         {
-          label: "Only Image",
+          label: "Only Media",
           value: "image-single",
         },
         {
@@ -221,39 +221,39 @@ export function rowStyleOptions() {
 export function ratioOptions(custom = false) {
   let results = [
     {
-      label: "50 percent Text - 50 Percent Image",
+      label: "50 percent Text - 50 Percent Media",
       value: "50:50",
     },
     {
-      label: "90 Percent Text - 10 Percent Image",
+      label: "90 Percent Text - 10 Percent Media",
       value: "90:10",
     },
     {
-      label: "80 Percent Text - 20 Percent Image",
+      label: "80 Percent Text - 20 Percent Media",
       value: "80:20",
     },
     {
-      label: "70 Percent Text - 30 Percent Image",
+      label: "70 Percent Text - 30 Percent Media",
       value: "70:30",
     },
     {
-      label: "60 Percent Text - 40 Percent Image",
+      label: "60 Percent Text - 40 Percent Media",
       value: "60:40",
     },
     {
-      label: "40 Percent Text - 60 Percent Image",
+      label: "40 Percent Text - 60 Percent Media",
       value: "40:60",
     },
     {
-      label: "30 Percent Text - 70 Percent Image",
+      label: "30 Percent Text - 70 Percent Media",
       value: "30:70",
     },
     {
-      label: "20 Percent Text - 80 Percent Image",
+      label: "20 Percent Text - 80 Percent Media",
       value: "20:80",
     },
     {
-      label: "10 Percent Text - 90 Percent Image",
+      label: "10 Percent Text - 90 Percent Media",
       value: "10:90",
     },
   ];
@@ -270,11 +270,11 @@ export function descriptionOptions() {
   return (
       [
         {
-          label: "Image Description at Top",
+          label: "Media Description at Top",
           value: "top",
         },
         {
-          label: "Image Description at Bottom",
+          label: "Media Description at Bottom",
           value: "bottom",
         },
       ]
@@ -285,11 +285,11 @@ export function captionOptions() {
   return (
       [
         {
-          label: "Image Captions at Top",
+          label: "Media Captions at Top",
           value: "top",
         },
         {
-          label: "Image Captions at Bottom",
+          label: "Media Captions at Bottom",
           value: "bottom",
         },
       ]
@@ -323,16 +323,16 @@ export function formattingOptions(styleData) {
     fields.push({ label: "Text Styles", value: "text_styles" });
 
   if (!isPresent(styleData?.image_classes))
-    fields.push({ label: "Image Classes", value: "image_classes" });
+    fields.push({ label: "Media Classes", value: "image_classes" });
 
   if (!isPresent(styleData?.image_styles))
-    fields.push({ label: "Image Styles", value: "image_styles" });
+    fields.push({ label: "Media Styles", value: "image_styles" });
 
   if (!isPresent(styleData?.image_caption))
-    fields.push({ label: "Image Caption", value: "image_caption" });
+    fields.push({ label: "Media Caption", value: "image_caption" });
 
   if (!isPresent(styleData?.caption_position))
-    fields.push({ label: "Image Caption Position", value: "caption_position" });
+    fields.push({ label: "Media Caption Position", value: "caption_position" });
 
   if (!isPresent(styleData?.caption_classes))
     fields.push({ label: "Caption Classes", value: "caption_classes" });

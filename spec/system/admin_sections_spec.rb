@@ -71,7 +71,7 @@ RSpec.describe "Admin Sections", type: :system do
     end
 
     it "offers column templates and content generation" do
-      expect(page).to have_select('cellTemplates', with_options: [ 'Text Only', 'Image Only',
+      expect(page).to have_select('cellTemplates', with_options: [ 'Text Only', 'Media Only',
         'Dual Column - Text Left', 'Dual Column - Text Right', 'Three Column', 'Four Column', 'Five Column' ])
       select 'Text Only', from: 'cellTemplates'
       expect(page).to have_css('.ql-editor[contenteditable=true]')

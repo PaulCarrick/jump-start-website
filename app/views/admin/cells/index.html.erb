@@ -20,7 +20,7 @@
           <th scope="col"><%= sortable_column('Section', 'section_name', "cells") %></th>
           <th scope="col"><%= sortable_column('Name', 'cell_name', "cells") %></th>
           <th scope="col"><%= sortable_column('Order', 'cell_order', "cells") %></th>
-          <th scope="col"><%= sortable_column('Image', 'image', "cells") %></th>
+          <th scope="col"><%= sortable_column('Media', 'image', "cells") %></th>
           <th scope="col"><%= sortable_column('Type', 'cell_type', "cells") %></th>
           <th scope="col" colspan="2">
             <div class="d-flex align-items-start justify-content-between flex-wrap gap-2">
@@ -81,7 +81,7 @@
     </div>
     <div class="row mb-2">
       <div class="col-2">
-        <%= form.label :image_cont, "Image", class: "form-label" %>
+        <%= form.label :image_cont, "Media", class: "form-label" %>
       </div>
       <div class="col-4">
         <%= form.search_field :image_cont, style: "min-width: 100%;" %>

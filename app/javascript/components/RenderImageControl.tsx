@@ -55,14 +55,14 @@ const RenderImageControl: React.FC<RenderImageControlProps> = ({
 
   return (
       <div className="row mb-2">
-        <div className="col-2 pt-2">Image:</div>
+        <div className="col-2 pt-2">Media:</div>
         <div className="col-5">
           <select
               className="form-select"
               value={image || ""}
               onChange={(e) => setValue(e.target.value, "image")}
           >
-            <option value="">-- Select an image --</option>
+            <option value="">-- Select media --</option>
             {optionsHash.map(({ label, value }) => (
                 <option key={value} value={value}>{label}</option>
             ))}

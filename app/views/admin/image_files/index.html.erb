@@ -10,8 +10,8 @@
   <div class="admin-list-heading">
     <h1 class="admin-page-title">Media</h1>
     <span class="admin-list-count"><%= pluralize(@pagy&.count || controller.get_items.size, "file") %><%= " found" if filtered %></span>
-    <%= link_to("New Image", new_admin_image_file_path, class: "btn btn-outline-primary admin-list-new", target: "_self",
-                title: "Add one image with its caption and description") %>
+    <%= link_to("New Media", new_admin_image_file_path, class: "btn btn-outline-primary admin-list-new", target: "_self",
+                title: "Add one media file with its caption and description") %>
   </div>
 
   <% if can_change %>
@@ -130,7 +130,7 @@
       <% else %>
         <div class="admin-panel-empty">
           <h2 class="admin-panel-title">Choose a file</h2>
-          <p class="form-text">Click a picture to see its details, where it is used, and to change its group.</p>
+          <p class="form-text">Click a media file to see its details, where it is used, and to change its group.</p>
         </div>
       <% end %>
     </aside>

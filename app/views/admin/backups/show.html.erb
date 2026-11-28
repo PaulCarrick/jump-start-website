@@ -20,7 +20,7 @@
     <p class="admin-backup-intro">
       A backup is a set of files saved on <strong>your computer</strong>, never kept on the server:
       one file for each database (<code>rails_database_11-12-2026.dump</code>) and, if you choose, one for the
-      pictures and other uploaded files (<code>rails_images_11-12-2026.tar.gz</code>). They are the same files
+      media and other uploaded files (<code>rails_images_11-12-2026.tar.gz</code>). They are the same files
       <code>bin/backup_database.sh</code> makes, so backups made either way can be restored here.
       The files hold every account and setting, including the email password: keep them private.
     </p>
@@ -43,7 +43,7 @@
         <div class="form-check">
           <input class="form-check-input" type="checkbox" id="backup-images" data-site-backup-target="images" checked>
           <label class="form-check-label" for="backup-images">
-            Pictures and uploaded files (the <code>storage</code> folder; it can be large)
+            Media and other uploaded files (the <code>storage</code> folder; it can be large)
           </label>
         </div>
       </fieldset>
@@ -66,7 +66,7 @@
       <h2 id="restore-heading">Restore</h2>
       <p>
         Choose the backup files to restore: a database file replaces <strong>that</strong> database, and an images file
-        replaces every picture and uploaded file. Choose only the parts you want back. The current database is saved on
+        replaces all media and other uploaded files. Choose only the parts you want back. The current database is saved on
         the server first, in <code>tmp/backup/before_restore</code>. Restoring a database logs everyone out: log in again
         with an account and password from the backup.
       </p>

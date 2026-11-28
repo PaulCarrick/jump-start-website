@@ -19,7 +19,7 @@
       <div class="admin-card">
         <span class="admin-card-label">Site</span>
         <span class="admin-card-value"><%= pluralize(@page_count, "page") %></span>
-        <span class="admin-card-detail"><%= pluralize(@blog_post_count, "blog post") %> · <%= pluralize(@image_count, "image") %></span>
+        <span class="admin-card-detail"><%= pluralize(@blog_post_count, "blog post") %> · <%= pluralize(@image_count, "media file") %></span>
       </div>
       <% if @last_deployment %>
         <div class="admin-card">
@@ -54,7 +54,7 @@
         <div class="admin-quick-actions">
           <%= link_to "+ New page", new_admin_page_path, class: "admin-quick-action", target: "_self" %>
           <%= link_to "+ New blog post", new_admin_blog_post_path, class: "admin-quick-action", target: "_self" %>
-          <%= link_to "Upload an image", new_admin_image_file_path, class: "admin-quick-action", target: "_self" %>
+          <%= link_to "Upload media", new_admin_image_file_path, class: "admin-quick-action", target: "_self" %>
           <%= link_to "Edit the header menu", admin_menu_items_path, class: "admin-quick-action", target: "_self" %>
         </div>
       </section>

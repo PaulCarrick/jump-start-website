@@ -20,7 +20,7 @@ RSpec.describe 'Consistent action button heights', type: :system do
   it 'matches image links, group buttons, form submits, sorting and disabled pagination' do
     image = create(:image_file)
     visit admin_image_files_path
-    expect(page).to have_link('New Image')
+    expect(page).to have_link('New Media')
     expect(page).to have_button('Upload', disabled: true)
     expect(page).to have_button('Search')
     expect(page).to have_css('.btn.disabled')
@@ -28,22 +28,22 @@ RSpec.describe 'Consistent action button heights', type: :system do
     page.driver.browser.manage.window.resize_to(390, 844)
     expect_uniform_buttons
     visit edit_admin_image_file_path(image)
-    expect(page).to have_button('Save Image')
+    expect(page).to have_button('Save Media')
     expect_uniform_buttons
   end
 
   it 'matches React editor actions, formatting toggles and image picker actions' do
     cell = create(:cell, image: nil, link: nil)
     visit edit_admin_cell_path(cell)
-    expect(page).to have_button('New Image')
+    expect(page).to have_button('New Media')
     expect(page).to have_button('Save Column')
     expect_uniform_buttons
     click_button 'Switch to Formatting Mode'
     expect_uniform_buttons
-    click_button 'New Image'
+    click_button 'New Media'
     expect(page).to have_css('dialog[open]')
     expect_uniform_buttons
-    within_frame(find('iframe[title="New Image form"]')) do
+    within_frame(find('iframe[title="New Media form"]')) do
       expect(page).to have_button('Add to Group')
       expect_uniform_buttons
     end

@@ -11,7 +11,7 @@ RSpec.describe 'Create images while editing', type: :system do
   end
 
   def create_image_in_dialog(name)
-    within_frame(find('iframe[title="New Image form"]')) do
+    within_frame(find('iframe[title="New Media form"]')) do
       fill_in 'image_file[name]', with: name
       attach_file 'image_file[image]', Rails.root.join('spec/fixtures/files/sample.jpg')
       select 'JPEG', from: 'Mime Type'
@@ -19,7 +19,7 @@ RSpec.describe 'Create images while editing', type: :system do
       fill_in_quill_editor('image-file-caption', with: 'A caption')
       fill_in_quill_editor('image-file-description', with: 'An image description')
       page.save_screenshot(Rails.root.join('tmp/new-image-dialog.png'))
-      click_button 'Save Image'
+      click_button 'Save Media'
     end
     expect(page).to have_no_css('dialog[open]')
     expect(ImageFile.find_by!(name: name).image).to be_attached
@@ -28,7 +28,7 @@ RSpec.describe 'Create images while editing', type: :system do
   it 'creates and selects an image without losing column edits, and cancels back to the same draft' do
     visit edit_admin_cell_path(column)
     enter_column_text 'Unsaved column content'
-    click_button 'New Image'
+    click_button 'New Media'
     expect(page).to have_css('dialog[open]')
     create_image_in_dialog('Created from column')
     expect(page).to have_current_path(edit_admin_cell_path(column))
@@ -36,7 +36,7 @@ RSpec.describe 'Create images while editing', type: :system do
     find('#column-media').click
     expect(page).to have_css('[role="option"]', text: 'Created from column')
     find('[role="option"]', text: 'Created from column', exact_text: true).click
-    click_button 'New Image'
+    click_button 'New Media'
     within_frame(find('iframe')) do
       fill_in 'image_file[name]', with: 'Canceled image'
       click_link 'Cancel', exact: true
@@ -56,13 +56,13 @@ RSpec.describe 'Create images while editing', type: :system do
     replace_react '#section', 'Unsaved page section'
     click_button 'New Section'
     replace_react '#section_name', 'new-image-section'
-    select 'Image Only', from: 'section_templates'
-    click_button 'New Image'
+    select 'Media Only', from: 'section_templates'
+    click_button 'New Media'
     create_image_in_dialog('Created from generator')
     expect(page).to have_current_path(new_admin_page_path)
-    expect(page).to have_select('section_templates', selected: 'Image Only')
-    expect(page).to have_select(options: [ '-- Select an image --', 'Created from generator' ])
-    find('select', text: '-- Select an image --').find(:option, 'Created from generator').select_option
+    expect(page).to have_select('section_templates', selected: 'Media Only')
+    expect(page).to have_select(options: [ '-- Select media --', 'Created from generator' ])
+    find('select', text: '-- Select media --').find(:option, 'Created from generator').select_option
     click_button 'Generate Sections'
     expect(find('#name').value).to eq('unsaved-page')
     expect(find('#section').value).to eq('Unsaved page section')
@@ -73,11 +73,11 @@ RSpec.describe 'Create images while editing', type: :system do
     replace_react '#section_order', '70'
     click_link 'Edit Column'
     enter_column_text 'Nested unsaved content'
-    click_button 'New Image'
+    click_button 'New Media'
     within('dialog[open]') { click_button 'Cancel', exact: true }
     expect(page).to have_no_css('dialog[open]')
     expect(page).to have_css('.ql-editor', text: 'Nested unsaved content')
-    click_button 'New Image'
+    click_button 'New Media'
     create_image_in_dialog('New nested image')
     click_button 'Save Column'
     click_link 'Edit Column'

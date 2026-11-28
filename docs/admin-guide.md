@@ -15,7 +15,7 @@ The pictures show the paul-carrick.com site. Your own site shows your own pages 
 - [Sections](#sections)
 - [Columns](#columns)
 - [Writing and formatting content](#writing-and-formatting-content)
-- [Image files and groups](#image-files-and-groups)
+- [Media files and groups](#media-files-and-groups)
 - [Blogs](#blogs)
 - [Menus](#menus)
 - [Users and access](#users-and-access)
@@ -35,7 +35,7 @@ The admin has three parts:
 
 - The **top bar** shows the site's name, **View site** (opens the public site in a new tab), **Publish** with the number of changes waiting, your name and **Log out**.
 - The **sidebar** is grouped: **Dashboard**; **Content** (Pages, Blog, Media); **Site** (Menus, Settings, Users); **Page parts** (Sections, Columns); and **Help**, **Video Tutorial** (a narrated video, about four minutes, of building a website from an empty site; it opens in a new tab) and **New Site Tutorial** at the bottom. On a phone, the ☰ button opens it.
-- The **Dashboard** shows how many changes are not published yet, the site's counts, when it was last published, **Quick actions** (New page, New blog post, Upload an image, Edit the header menu) and the pages and posts edited most recently. Click one of them to open it.
+- The **Dashboard** shows how many changes are not published yet, the site's counts, when it was last published, **Quick actions** (New page, New blog post, Upload media, Edit the header menu) and the pages and posts edited most recently. Click one of them to open it.
 
 ### A typical change, start to finish
 
@@ -177,26 +177,26 @@ The editor on the right can also fill a whole window, which gives long text and 
 The panel has four tabs:
 
 - **Content**: the text (with **Switch to HTML View**) and the column's link.
-- **Image**: the picture, slide show (an image group) or video, chosen from one list, with **New Image** and **Remove**.
-- **Layout**: the formatting fields (margins, background, image and caption classes and styles).
+- **Media**: the picture, video, MP3, PDF or slide show (a media group), chosen from one list, with **New Media** and **Remove**.
+- **Layout**: the formatting fields (margins, background, media and caption classes and styles).
 - **Advanced**: Enabled, the column's name and its order.
 
 A small preview of the column sits under the tabs. **Delete this column** removes it.
 
-### How to choose a column's picture, slide show or video
+### How to choose a column's media
 
-1. Open the page's workspace and click the column's name in the outline. A picture column opens on the **Image** tab; for any other column, choose the **Image** tab.
-2. Click **Picture, slide show or video**. The list has three parts:
-   - **Slide shows (image groups)**: every image group, with how many pictures it has. The column shows them one after another, in the group's slide order (set it in Media; see [How to put a group's pictures in order](#how-to-put-a-group-s-pictures-in-order)).
+1. Open the page's workspace and click the column's name in the outline. A column with media opens on the **Media** tab; for any other column, choose the **Media** tab.
+2. Click **Media or slide show**. The list has three parts:
+   - **Slide shows (media groups)**: every media group, with how many pictures it has. The column shows them one after another, in the group's slide order (set it in Media; see [How to put a group's pictures in order](#how-to-put-a-group-s-pictures-in-order)).
    - **Videos, audio and PDFs**: the MP4 videos, MP3s and PDFs in Media. The column shows a video with play controls, an MP3 in an audio player, and a PDF in a viewer on the page, with an **Open the PDF in a new tab** link under it (most phones show only a PDF's first page, or none, inside a page).
    - **Pictures**: every picture in Media.
 3. Choose one, or type part of its name to find it. The line under the list says what the column will show.
 4. To give the pictures rounded corners, tick **Round the picture corners** (for a slide show, **Round the corners of the group's pictures**). It is not offered for videos, MP3s or PDFs.
 5. Choose **Save Column**, then publish.
 
-**Remove** takes the picture, slide show or video off the column (the file stays in Media). **New Image** uploads a new file without leaving the page; it then appears in the list.
+**Remove** takes the picture, slide show or video off the column (the file stays in Media). **New Media** uploads a new file without leaving the page; it then appears in the list.
 
-![The Image tab: the column shows the slide show of the group nava](../public/admin-help/column-image.webp)
+![The Media tab: the column shows the slide show of the group nava](../public/admin-help/column-image.webp)
 
 ![The list: slide shows with their sizes first, then videos, then pictures](../public/admin-help/column-media-list.webp)
 
@@ -228,8 +228,8 @@ You can also move sections on the page itself: see [Editing from the page itself
 ### How to add a section
 
 1. Open the page's workspace and choose **+ Add section** under the outline.
-2. In **Templates**, choose a layout: Text Only, Image Only, Dual Column (text left or right), Three, Four or Five Column, Dual Row (text top or bottom), or Header Section.
-3. Fill in what the layout asks for: the text in the editor and, for a layout with a picture, the **Image**.
+2. In **Templates**, choose a layout: Text Only, Media Only, Dual Column (text left or right), Three, Four or Five Column, Dual Row (text top or bottom), or Header Section.
+3. Fill in what the layout asks for: the text in the editor and, for a layout with a picture, the **Media**.
 4. Choose **Generate Columns**. The new columns appear below.
 5. Check the columns. Set the section's name, its **Section group** if it belongs with others, and its order. For two columns, **Div Ratio** sets their widths (for example 50:50 or 7:5); choose **Apply Ratio** to see it.
 6. Choose **Save Section**. You return to the workspace.
@@ -403,7 +403,7 @@ If you type in the editor after a check, the results are cleared, because their 
 
 The check is done by LanguageTool, a free, open-source checker. The text is sent to LanguageTool's public service unless the site has its own copy (`LANGUAGETOOL_URL` in the server's settings), so check only text that may be public. Names and technical words are often flagged as spelling mistakes; use **Ignore**. The public service allows a limited amount of text a minute; if it is busy, wait a minute and try again.
 
-## Image files and groups
+## Media files and groups
 
 ### The media library
 
@@ -451,17 +451,17 @@ Hidden pictures stay in the list, faded, so their place is kept. Uploading to a 
 
 Each file is named after itself without its extension (`garden.jpg` becomes `garden`). If the name is taken it gets "-2", "-3" and so on, because pages find pictures by name. Anything that is not a picture, an MP4 video, an MP3 or a PDF is skipped with a message. The file's type is worked out from the file itself, so there is nothing to choose.
 
-**New Image** (top right) adds one file with its caption and description on the full form; it too takes the file's type from the file. Every file needs its own name: a name already used by another file in Media (published or still a draft) is refused when you save, since two files with one name could not both be published. A file's name can be changed until it is first published; after that it cannot, because pages refer to it.
+**New Media** (top right) adds one file with its caption and description on the full form; it too takes the file's type from the file. Every file needs its own name: a name already used by another file in Media (published or still a draft) is refused when you save, since two files with one name could not both be published. A file's name can be changed until it is first published; after that it cannot, because pages refer to it.
 
 ### How to upload while editing a column
 
-1. In the column's **Image** tab, choose **New Image**.
+1. In the column's **Media** tab, choose **New Media**.
 2. Choose the file, fill in its caption and save. You return to the column with your draft still there.
-3. Choose the new picture in **Image** and choose **Save Column**.
+3. Choose the new file in **Media** and choose **Save Column**.
 
 Uploading saves the picture on its own: cancelling the column does not remove it.
 
-Image groups and section groups are different things, even when they have similar names.
+Media groups and section groups are different things, even when they have similar names.
 
 ## Blogs
 
@@ -611,19 +611,19 @@ Passwords and secret settings are never restored.
 Choose **Backup and restore** in the sidebar (under Site; administrators of the main site only). A backup is a set of files saved on **your computer**; nothing is kept on the server.
 
 - One file for each database, for example `rails_database_11-12-2026.dump` (pages, accounts, settings, menus, blog posts, and the email password: keep the files private).
-- One file for the pictures and other uploaded files, for example `rails_images_11-12-2026.tar.gz`. It can be large.
+- One file for the media and other uploaded files, for example `rails_images_11-12-2026.tar.gz`. It can be large.
 
 They are the same files as `bin/backup_database.sh` makes on the server, so backups made either way can be restored here, including older ones with extra words in their names such as `rails_database_before_menu_position_11-09-2026.dump`.
 
 ### How to back up
 
-1. Tick the databases and, if you want them, the pictures and uploaded files.
+1. Tick the databases and, if you want them, the media and other uploaded files.
 2. Choose **Back up now**. In Chrome or Edge, choose a folder on your computer: the files are saved straight into it and the server's copy is deleted. In other browsers the files download one after another; when they have finished, choose **Delete the copy on the server**.
 3. If the page was closed before the files were saved, the backup waits on the server: open the page again and choose **Save the waiting backup** (or delete it).
 
 ### How to restore
 
-1. Under **Restore**, choose the backup files you want back. Each database file replaces its database; choose the database for a file whose name does not match one of this site's (for example a backup of `rails` restored into a new install's `jump_start`). An images file replaces every picture and uploaded file.
+1. Under **Restore**, choose the backup files you want back. Each database file replaces its database; choose the database for a file whose name does not match one of this site's (for example a backup of `rails` restored into a new install's `jump_start`). An images file replaces all media and other uploaded files.
 2. Type **RESTORE** and choose **Restore**. The files upload in parts, then the server restores them; the page shows how far it has got.
 3. The current database is saved on the server first, in `tmp/backup/before_restore`. A database is replaced in one step, so a restore that fails leaves it as it was.
 4. Restoring a database logs everyone out. Log in again with an account and password **from the backup**, then open Backup and restore to see how it ended. The site restarts by itself.
@@ -671,6 +671,6 @@ The button may be greyed out, or several visible buttons share the key. Use the 
 
 ### How do I link to one part of this guide?
 
-Each heading has its own address. For example, Pages is `/admin/help#pages` and Media is `/admin/help#image-files-and-groups`.
+Each heading has its own address. For example, Pages is `/admin/help#pages` and Media is `/admin/help#media-files-and-groups`.
 
 [Back to table of contents](#table-of-contents)
