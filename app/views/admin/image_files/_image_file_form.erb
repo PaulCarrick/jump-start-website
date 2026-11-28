@@ -15,7 +15,7 @@
 
     <div class="mb-3">
       <%= form.label :name, "Name*", class: "form-label" %>
-      <%= form.text_field :name, class: "form-control", required: true, readonly: controller.get_item&.persisted?, placeholder: "Enter the name of the image." %>
+      <%= form.text_field :name, class: "form-control", required: true, readonly: (item = controller.get_item)&.persisted? && ImageFile.live_versions.where(id: item.id).exists?, placeholder: "Enter the name of the image." %>
     </div>
 
     <div class="mb-3">

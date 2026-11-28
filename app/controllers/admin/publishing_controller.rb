@@ -72,6 +72,15 @@ class Admin::PublishingController < ApplicationController
     @versions = model.history.where(id: @record_id).order(version: :desc, system_period: :desc).limit(100)
   end
 
+  # What a clash with a live record means, by the database constraint that
+  # refused it. Each says which kind of item to rename.
+  DUPLICATE_MESSAGES = {
+    'index_image_files_on_name_period' => 'Two files in the media library would have the same name. Rename one of them, then publish again. Your drafts are still available.',
+    'index_pages_on_name_period' => 'Two pages would have the same name. Rename one of them, then publish again. Your drafts are still available.',
+    'index_sections_on_section_name_period' => 'Two sections would have the same name. Rename one of them, then publish again. Your drafts are still available.',
+    'index_cells_on_cell_name_and_section_name_period' => 'Two columns in one section would have the same name. Rename one of them, then publish again. Your drafts are still available.'
+  }.freeze
+
   private
 
   # The drafts of the groups ticked on the review page, as [class name, id]
@@ -101,12 +110,13 @@ class Admin::PublishingController < ApplicationController
     # cookie limit. Never put SQL or record contents into the session flash.
     detail = case error
              when Publishing::Conflict then error.message.truncate(240)
-             when ActiveRecord::RecordInvalid then error.record.errors.full_messages.join(', ').truncate(240)
-             else 'A database error prevented this change. Your drafts are still available. Please check the application log.'
+             when ActiveRecord::RecordInvalid then "#{error.record.model_name.human} \"#{error.record.try(:name) || error.record.id}\": #{error.record.errors.full_messages.join(', ')}".truncate(240)
              end
     constraint = if error.cause.respond_to?(:result)
                    error.cause.result&.error_field(PG::Result::PG_DIAG_CONSTRAINT_NAME)
                  end
+    detail ||= DUPLICATE_MESSAGES[constraint] if error.is_a?(ActiveRecord::ExclusionViolation)
+    detail ||= 'A database error prevented this change. Your drafts are still available. Please check the application log.'
     Rails.logger.error("Publishing failed: #{error.class.name}; constraint=#{constraint || 'none'}")
     "#{prefix}: #{detail}"
   end
