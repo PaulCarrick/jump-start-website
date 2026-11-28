@@ -451,7 +451,7 @@ Hidden pictures stay in the list, faded, so their place is kept. Uploading to a 
 
 Each file is named after itself without its extension (`garden.jpg` becomes `garden`). If the name is taken it gets "-2", "-3" and so on, because pages find pictures by name. Anything that is not a picture, an MP4 video, an MP3 or a PDF is skipped with a message. The file's type is worked out from the file itself, so there is nothing to choose.
 
-**New Image** (top right) adds one file with its caption and description on the full form; it too takes the file's type from the file. Every file needs its own name: a name already used by another file in Media (published or still a draft) is refused when you save, since two files with one name could not both be published. A picture's name cannot be changed later, because pages refer to it.
+**New Image** (top right) adds one file with its caption and description on the full form; it too takes the file's type from the file. Every file needs its own name: a name already used by another file in Media (published or still a draft) is refused when you save, since two files with one name could not both be published. A file's name can be changed until it is first published; after that it cannot, because pages refer to it.
 
 ### How to upload while editing a column
 

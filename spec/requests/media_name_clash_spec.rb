@@ -58,3 +58,24 @@ RSpec.describe 'Media items with the same name', type: :request do
     expect(response.body).to include('Two files in the media library would have the same name. Rename one of them, then publish again.')
   end
 end
+
+RSpec.describe 'Renaming a media file', type: :request do
+  let!(:setup) { create(:site_setup) }
+
+  before { sign_in create(:user, access: 'super') }
+
+  def name_field
+    Nokogiri::HTML(response.body).at_css('input[name="image_file[name]"]')
+  end
+
+  it 'allows a new name until the file is first published' do
+    post admin_image_files_path, params: { image_file: { name: 'Do You Know Him', image: fixture_file_upload('short-tune.mp3', 'audio/mpeg') } }
+    image = ImageFile.pending_versions.last
+    get edit_admin_image_file_path(image)
+    expect(name_field['readonly']).to be_nil
+
+    post admin_deploy_publishing_path
+    get edit_admin_image_file_path(image)
+    expect(name_field['readonly']).to be_present
+  end
+end
