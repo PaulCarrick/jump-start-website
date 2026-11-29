@@ -384,7 +384,7 @@ The text editor works like a word processor: use its toolbar for headings, **bol
 - **Switch to HTML View** shows the page's code (HTML) for advanced editing. Use it only if you know HTML, then switch back and check the result.
 - Formatting fields (the **Layout** tab) offer pickers for margins, colours from the site's palette, and classes. **Switch to Formatting Mode** shows the raw CSS classes and styles.
 - Some content uses **Show More** and **Show Less** to hide part of a project until it is clicked. Check both the closed and the open view on the site. When sections are styled as rounded boxes, an open Show More and the sections it opened join into one box.
-- To link a video, an MP3 or a PDF stored in Media, type `VideoImage:"name"` in a column's text, using the file's name. The page shows a link, labelled with the file's caption, that opens it in a player over the page (an audio player for an MP3, a PDF viewer for a PDF).
+- To link a video, an MP3 or a PDF stored in Media, type `VideoImage:"name"` in a column's text, using the file's name exactly as Media shows it. The page shows a link, labelled with the file's caption (or its name when it has none), that opens it in a player over the page (an audio player for an MP3, a PDF viewer for a PDF). To choose the link's words, add them after a `|`: `VideoImage:"Fear to Faith - Video|Fear to Faith"`. A column can hold as many of these as you like, for example one per item of a list. If no file has that name, the page shows the words without a link.
 
 ### How to check spelling and grammar
 

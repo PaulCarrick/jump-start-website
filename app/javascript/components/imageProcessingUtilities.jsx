@@ -3,9 +3,11 @@ import { sitePath } from "../sitePath";
 
 import {isPresent} from "./utilities";
 
-// The video tag written in text: VideoImage:"name". The rich-text editor
-// saves quote marks in text as &quot;, so either form is accepted.
+// The video tag written in text: VideoImage:"name", or VideoImage:"name|link text"
+// to choose the link's words. The rich-text editor saves quote marks in text as
+// &quot;, so either form is accepted.
 export const VIDEO_IMAGE_PATTERN = /VideoImage:\s*(?:"|&quot;)\s*(.+?)\s*(?:"|&quot;)/;
+const ALL_VIDEO_IMAGE_TAGS = new RegExp(VIDEO_IMAGE_PATTERN.source, "g");
 
 export function handleImageGroup(group, formatting) {
   const imageFiles = imageFilesFindByGroup(group)
@@ -27,49 +29,45 @@ export function handleImageArray(imageList, formatting) {
 
 export function processVideoImages(contents) {
   contents.forEach(content => {
-    if (!isPresent(content?.description)) return;
-
-    const match = content.description.match(VIDEO_IMAGE_PATTERN);
-
-    if (match) replaceVideoImageTag(content, match[1]);
+    if (isPresent(content?.description)) content.description = handleVideoImageTag(content.description);
   });
 }
 
-export function handleVideoImageTag(description) {
-  if (isPresent(description)) {
-    const match = description.match(VIDEO_IMAGE_PATTERN);
+// Turns every VideoImage tag in the text into a link that opens the file in
+// the player over the page.
+export function handleVideoImageTag(text) {
+  if (!isPresent(text)) return text;
 
-    if (match) description = processVideoImageTag(description, match[1]);
-  }
-
-  return description;
+  return text.replace(ALL_VIDEO_IMAGE_TAGS, (tag, reference) => videoLink(reference));
 }
 
-function replaceVideoImageTag(content, name) {
-  content.description = processVideoImageTag(content.description, name);
+function plainText(html) {
+  return new DOMParser().parseFromString(html || "", "text/html").body.textContent.trim();
 }
 
-export function processVideoImageTag(description, name) {
-  const imageFile = imageFileFindByName(name)
-  const imageUrl = imageFile.image_url;
-  let results = description;
+function escapeHtml(text) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
 
-  if (imageUrl) {
-    // Captions are rich text (often "<p>…</p>"); a paragraph inside the link
-    // would close the surrounding paragraph and leave the link empty, so the
-    // label is the caption's plain text.
-    const captionText = new DOMParser().parseFromString(imageFile.caption || "", "text/html").body.textContent.trim();
-    const label = (captionText || imageFile.name || "Video")
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    // The player shows an MP3 in its audio element.
-    const mimeType = (imageFile.mime_type || "").replace(/[^\w\/.+-]/g, "");
+function videoLink(reference) {
+  const separator = reference.indexOf("|");
+  const name = plainText(separator >= 0 ? reference.slice(0, separator) : reference);
+  const linkText = separator >= 0 ? plainText(reference.slice(separator + 1)) : "";
+  const imageData = getImageFiles(`q[name_eq]=${encodeURIComponent(name)}`);
+  const imageFile = imageData.find(file => file.name === name);
 
-    const videoTag = `<a href="#" onclick="showVideoPlayer('${imageUrl}', '${mimeType}')">${label}</a>`;
+  // A file that is not in Media shows its words without a link.
+  if (!imageFile?.image_url) return escapeHtml(linkText || name);
 
-    results = results.replace(VIDEO_IMAGE_PATTERN, videoTag);
-  }
+  // Captions are rich text (often "<p>…</p>"); a paragraph inside the link
+  // would close the surrounding paragraph and leave the link empty, so the
+  // label is plain text.
+  const label = escapeHtml(linkText || plainText(imageFile.caption) || imageFile.name || "Video");
+  // The player shows an MP3 in its audio element and a PDF in its viewer.
+  const mimeType = (imageFile.mime_type || "").replace(/[^\w\/.+-]/g, "");
+  const imageUrl = imageFile.image_url.replace(/['"\\<>]/g, encodeURIComponent);
 
-  return results;
+  return `<a href="#" onclick="showVideoPlayer('${imageUrl}', '${mimeType}'); return false;">${label}</a>`;
 }
 
 export function addImagesToFormatting(formatting, images) {
