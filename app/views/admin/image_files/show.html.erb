@@ -9,7 +9,7 @@
         </div>
         <div class="row text-center">
           <% if image_file.opens_in_viewer? %>
-            <a href="#" onclick="showVideoPlayer('<%= image_file.image_url %>', '<%= image_file.mime_type %>')">
+            <a href="<%= image_file.image_url %>" data-media-player="<%= image_file.mime_type %>" target="_blank" rel="noopener">
               <%= image_file.name %>
             </a>
           <% else %>

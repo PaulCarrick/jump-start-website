@@ -20,6 +20,17 @@ RSpec.describe 'Video tags in a column', type: :system do
     end
   end
 
+  it 'opens the player over the page when the link is clicked, without leaving the page' do
+    create(:cell, section: section, section_name: 'wedding-text', image: nil, link: nil,
+                  content: '<p>Their song: <span class="ql-size-large">VideoImage:"joy-ryan-wedding"</span></p>')
+    visit page_path('wedding')
+    click_link 'Joy and Ryan’s wedding'
+
+    expect(page).to have_css('#videoPlayer', visible: :visible)
+    expect(page).to have_current_path(page_path('wedding'))
+    expect(page.windows.size).to eq(1)
+  end
+
   it 'links every tag in a column and uses the words after | as the link text' do
     create(:image_file, name: 'first-dance', caption: '', mime_type: 'video/mp4')
     create(:cell, section: section, section_name: 'wedding-text', image: nil, link: nil,

@@ -66,10 +66,13 @@ function videoLink(reference) {
   // label is plain text.
   const label = escapeHtml(linkText || plainText(imageFile.caption) || imageFile.name || "Video");
   // The player shows an MP3 in its audio element and a PDF in its viewer.
+  // The link goes to the file itself; utilities.js opens it in the player
+  // over the page (data-media-player names its type), and without that
+  // script the file opens in a new tab.
   const mimeType = (imageFile.mime_type || "").replace(/[^\w\/.+-]/g, "");
   const imageUrl = imageFile.image_url.replace(/['"\\<>]/g, encodeURIComponent);
 
-  return `<a href="#" onclick="showVideoPlayer('${imageUrl}', '${mimeType}'); return false;">${label}</a>`;
+  return `<a href="${imageUrl}" data-media-player="${mimeType}" target="_blank" rel="noopener">${label}</a>`;
 }
 
 export function addImagesToFormatting(formatting, images) {

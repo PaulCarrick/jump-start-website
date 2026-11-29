@@ -35,8 +35,12 @@ describe("VideoImage tags in text", () => {
 
     expect(html).not.toContain("VideoImage");
     expect(links.map(link => link.textContent)).toEqual(["Fear to Faith", "Rescue Me - Video", "Liner Notes"]);
-    expect(links[0].getAttribute("onclick")).toContain("'/rails/active_storage/blobs/redirect/one/fear.mp4', 'video/mp4'");
-    expect(links[2].getAttribute("onclick")).toContain("'application/pdf'");
+    // The link goes to the file itself (never "#", which jumped to the top of
+    // the page), and names its type for the player.
+    expect(links[0].getAttribute("href")).toBe("/rails/active_storage/blobs/redirect/one/fear.mp4");
+    expect(links[0].dataset.mediaPlayer).toBe("video/mp4");
+    expect(links[0].getAttribute("onclick")).toBe(null);
+    expect(links[2].dataset.mediaPlayer).toBe("application/pdf");
   });
 
   it("uses the words after | as the link text", () => {
