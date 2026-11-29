@@ -21,14 +21,12 @@ RSpec.describe "Admin Pages", type: :system do
   let!(:page_record) do
     create(:page,
            name: "Test Page",
-           section: "Test Section",
            title: "Test Title",
            access: "Public")
   end
   let!(:section) do
     create(:section,
            page: page_record,
-           content_type:  "Test Section",
            section_name:  "Test Section Name",
            section_order: 1,
            image:         "test_image.jpg",
@@ -58,7 +56,6 @@ RSpec.describe "Admin Pages", type: :system do
     it "lists all pages with their attributes" do
       within ".admin-table-box" do
         expect(page).to have_content("Test Page")
-        expect(page).to have_content("Test Section")
         expect(page).to have_content("Test Title")
         expect(page).to have_content("Public")
       end
@@ -86,7 +83,7 @@ RSpec.describe "Admin Pages", type: :system do
 
     it "renders the form with required fields" do
       expect(page).to have_css("#name")
-      expect(page).to have_css("#section")
+      expect(page).to have_no_css("#section")
       expect(page).to have_css("#title")
       expect(page).to have_css("#access")
     end
@@ -95,7 +92,6 @@ RSpec.describe "Admin Pages", type: :system do
       expect(page).to have_button("Save Page", disabled: true)
       expect(page).to have_button("Cancel")
       replace_react "#name", "New Page"
-      replace_react "#section", "New Section"
       expect(page).to have_button("Save Page", disabled: false)
       click_button "Cancel"
       expect(page).to have_current_path(admin_pages_path, ignore_query: true)
@@ -103,7 +99,6 @@ RSpec.describe "Admin Pages", type: :system do
 
     it "creates a new page successfully" do
       replace_react "#name", "New Page"
-      replace_react "#section", "New Section"
       replace_react "#title", "New Title"
       replace_react "#access", "Private"
       click_button "New Section"
@@ -128,7 +123,6 @@ RSpec.describe "Admin Pages", type: :system do
 
     it "pre-fills the form with existing data" do
       expect(page).to have_field("page[name]", with: "Test Page")
-      expect(page).to have_field("Section", with: "Test Section")
       expect(page).to have_field("Title", with: "Test Title")
       expect(page).to have_field("Access", with: "Public")
     end

@@ -2,8 +2,9 @@ require 'rails_helper'
 
 RSpec.describe 'Admin Cells list', type: :system do
   let(:admin_user) { create(:user, access: 'super') }
+  let!(:section) { create(:section, section_name: 'list-preview-check') }
   let!(:cells) do
-    create_list(:cell, 6, section_name: 'list-preview-check', image: nil, link: nil,
+    create_list(:cell, 6, section: section, image: nil, link: nil,
       content: '<p>Wrapping preview text</p><img src="/icon.png" style="width: 2400px; height: 1200px">')
   end
 
