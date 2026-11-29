@@ -50,7 +50,7 @@ An open-source website builder: once installed, every page, menu, image, blog po
 
 ## Database changes
 - Adding a column to a bitemporal table: drop the versioning hook, add the column to the table **and** its `_history` table, then recreate the hook (see `db/migrate/20261108120000_add_user_to_post_comments.rb`).
-- After `rails db:migrate` against a copy of production, `db/structure.sql` also picks up differences in that copy (CHECK constraint formatting, `content_type NOT NULL` on sections). Commit only the changes the migration made; restore the rest with `git checkout db/structure.sql` and re-apply just those.
+- After `rails db:migrate` against a copy of production, `db/structure.sql` also picks up differences in that copy (CHECK constraint formatting, and before migration `20261129220000`, `content_type NOT NULL` on sections). Commit only the changes the migration made; restore the rest with `git checkout db/structure.sql` and re-apply just those.
 - Each extra site has its own database: after `rails db:migrate`, run `rails site_databases:migrate`.
 
 ## Conventions
