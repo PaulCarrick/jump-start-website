@@ -392,8 +392,8 @@ Choose **Media** in the sidebar. Files are shown as thumbnails, newest first, 24
 
 ### How to change a picture's caption, group or order
 
-1. Click its thumbnail. Its **details** open on the right: the file, its caption and description, and **Used on** (the pages that show it).
-2. Change **Group**, **Slide order** or **Enabled** and choose **Save**. Choosing another group fills in the next slide number, so the picture goes to the end of that group's slide show.
+1. Click its thumbnail. Its **details** open over the library: the file on the left; its caption and description, and **Used on** (the pages that show it), on the right.
+2. Change **Group**, **Slide order** or **Enabled** and choose **Save** (tick **Publish** to publish it at once). Saving closes the details; so do **Close**, ✕ and Escape, without saving. Choosing another group fills in the next slide number, so the picture goes to the end of that group's slide show.
 3. To change the caption, description or the file itself, choose **Edit caption, description or file**. Save there, and you return to the library.
 4. Publish when you are ready.
 
@@ -478,11 +478,11 @@ Choose **Menus** in the sidebar to arrange the **Header menu** and the **Footer*
 
 ### How to change or remove a menu item
 
-1. Click the item's name. The panel shows **Enabled**, **Label**, **Links to** and, under **More settings**, Access, Icon and Options.
-2. Change what you need and choose **Save item**.
+1. Click the item's name. Its editor opens over the menu, with **Enabled**, **Label**, **Links to** and, under **More settings**, Access, Icon and Options.
+2. Change what you need and choose **Save item**. Saving closes the editor; so do **Close**, ✕ and Escape, without saving.
 3. To remove it, choose **Delete this item**. Items inside it move to the top level.
 
-![An item open in the panel](../public/admin-help/menu-item-panel.webp)
+![An item open in its editor](../public/admin-help/menu-item-panel.webp)
 
 ### How to move a menu item
 
@@ -492,7 +492,7 @@ Choose **Menus** in the sidebar to arrange the **Header menu** and the **Footer*
 
 The links at the bottom of the admin sidebar (Help, Video Tutorial, New Site Tutorial) are menu items of the type **Help**. Change, hide or add them on the old **Menu Items** list (**Show the header menu as a list** at the foot of the Menus page).
 
-Each move is saved as a draft at once. Items that link to `/admin` can be moved (with the buttons, the handle or their panel) but their label and link cannot be changed. Addresses that could run code are refused.
+Each move is saved as a draft at once. Items that link to `/admin` can be moved (with the buttons or the handle) but their label and link cannot be changed. Addresses that could run code are refused.
 
 ## Users and access
 

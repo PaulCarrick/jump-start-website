@@ -93,7 +93,7 @@ RSpec.describe 'Media library', type: :request do
     end
   end
 
-  describe 'the details panel' do
+  describe 'the details overlay' do
     let!(:image) { create(:image_file, name: 'rose', group: 'garden') }
     let!(:page_record) { create(:page, name: 'flowers', title: 'Flowers') }
 
@@ -105,6 +105,23 @@ RSpec.describe 'Media library', type: :request do
       expect(response).to have_http_status(:ok)
       usage = Nokogiri::HTML(response.body).css('.admin-media-usage li').map { |item| item.text.squish }
       expect(usage).to eq([ 'Flowers · Picture, Slide show (group garden)' ])
+    end
+
+    it 'shows the chosen file in an overlay whose Save and Close go back to the library' do
+      get admin_image_files_path(selected: image.id)
+
+      document = Nokogiri::HTML(response.body)
+      dialog = document.at_css('dialog.editor-dialog[data-controller="editor-dialog"]')
+      expect(dialog).to be_present
+      expect(dialog['data-editor-dialog-close-url-value']).to eq(admin_image_files_path)
+      expect(dialog.at_css('input[name="return_url"]')['value']).to eq(admin_image_files_path)
+      expect(dialog.at_css('input[name="publish"]')).to be_present
+      expect(document.at_css('aside.admin-media-panel')).to be_nil
+    end
+
+    it 'shows no overlay until a file is chosen' do
+      get admin_image_files_path
+      expect(Nokogiri::HTML(response.body).at_css('dialog.editor-dialog')).to be_nil
     end
 
     it 'does not count an image whose name only starts the same' do

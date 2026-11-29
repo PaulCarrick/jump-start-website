@@ -31,7 +31,7 @@
              data-menu-tree-enabled-value="<%= can_change %>">
       <p class="admin-tab-lead">
         <% if can_change %>
-          Drag an item by its handle to move it, or onto another item to put it inside. The arrow buttons do the same from the keyboard. Changes are saved as drafts until you publish.
+          Click an item's name to change its label, its link or who sees it; it opens over the menu. Drag an item by its handle to move it, or onto another item to put it inside. The arrow buttons do the same from the keyboard. Changes are saved as drafts until you publish.
         <% else %>
           Only administrators can change the menus.
         <% end %>
@@ -51,63 +51,59 @@
       </p>
     </section>
 
-    <aside class="admin-menu-panel" aria-label="Edit the chosen item">
-      <% if params[:new].present? && can_change %>
-        <% item = @kind_settings[:model].new(enabled: true) %>
-        <h2 class="admin-panel-title">New item</h2>
-        <p class="form-text">It is added at the end of the menu; drag it where you want it afterwards.</p>
-        <%= form_with(model: item, scope: model_key,
-                      url: (@kind == "header" ? admin_menu_items_path : admin_footer_items_path),
-                      method: :post, local: true, data: { turbo: false }) do |form| %>
-          <%= hidden_field_tag :return_url, menus_path.call %>
-          <%= form.hidden_field order_field, value: @roots.size + 1 %>
-          <% if @kind == "header" %><%= form.hidden_field :menu_type, value: "Main" %><% end %>
-          <%= render "item_fields", form: form, read_only: false %>
-          <div class="admin-form-actions">
-            <%= link_to("Cancel", menus_path.call, class: "btn btn-secondary", target: "_self") %>
-            <%= form.submit "Add item", class: "btn btn-primary" %>
-            <%= render "shared/publish_checkbox" %>
-          </div>
-        <% end %>
-      <% elsif @selected %>
-        <% read_only = @selected.admin_navigation_read_only? || !can_change %>
-        <h2 class="admin-panel-title"><%= @selected.label.presence || "(no label)" %></h2>
-        <p class="form-text"><%= admin_status_badge(@selected) %></p>
-        <% if @selected.admin_navigation_read_only? %>
-          <p class="form-text">Items linking to /admin can be moved but not changed.</p>
-        <% end %>
-        <%= form_with(model: @selected, scope: model_key,
-                      url: (@kind == "header" ? admin_menu_item_path(@selected) : admin_footer_item_path(@selected)),
-                      method: :patch, local: true, data: { turbo: false }) do |form| %>
-          <%= hidden_field_tag :return_url, menus_path.call(selected: @selected.id) %>
-          <fieldset <%= "disabled" if read_only %>>
-            <%= render "item_fields", form: form, read_only: read_only %>
-          </fieldset>
-          <div class="admin-form-actions">
-            <%= link_to("Close", menus_path.call, class: "btn btn-secondary", target: "_self") %>
-            <%= form.submit "Save item", class: "btn btn-primary", disabled: read_only %>
-            <%= render "shared/publish_checkbox" %>
-          </div>
-        <% end %>
-        <% if can_change && !@selected.admin_navigation_read_only? %>
-          <div class="admin-panel-danger">
-            <%= button_to("Delete this item",
-                          (@kind == "header" ? admin_delete_menu_item_path(@selected) : admin_delete_footer_item_path(@selected)),
-                          method:  :delete,
-                          params:  { return_url: menus_path.call },
-                          class:   "btn btn-outline-danger btn-sm",
-                          form:    { data: { turbo: false } },
-                          onclick: "return confirm('Delete this item? Items inside it move to the top level.');") %>
-          </div>
-        <% end %>
-      <% else %>
-        <div class="admin-panel-empty">
-          <h2 class="admin-panel-title">Choose an item</h2>
-          <p class="form-text">Click an item's name to change its label, its link or who sees it.</p>
+  </div>
+
+  <% if params[:new].present? && can_change %>
+    <% item = @kind_settings[:model].new(enabled: true) %>
+    <%= render layout: "shared/editor_dialog", locals: { title: "New item", close_url: menus_path.call } do %>
+      <p class="form-text">It is added at the end of the menu; drag it where you want it afterwards.</p>
+      <%= form_with(model: item, scope: model_key,
+                    url: (@kind == "header" ? admin_menu_items_path : admin_footer_items_path),
+                    method: :post, local: true, data: { turbo: false }) do |form| %>
+        <%= hidden_field_tag :return_url, menus_path.call %>
+        <%= form.hidden_field order_field, value: @roots.size + 1 %>
+        <% if @kind == "header" %><%= form.hidden_field :menu_type, value: "Main" %><% end %>
+        <%= render "item_fields", form: form, read_only: false %>
+        <div class="admin-form-actions">
+          <%= link_to("Cancel", menus_path.call, class: "btn btn-secondary", target: "_self") %>
+          <%= form.submit "Add item", class: "btn btn-primary" %>
+          <%= render "shared/publish_checkbox" %>
         </div>
       <% end %>
-    </aside>
-  </div>
+    <% end %>
+  <% elsif @selected %>
+    <% read_only = @selected.admin_navigation_read_only? || !can_change %>
+    <%= render layout: "shared/editor_dialog", locals: { title: @selected.label.presence || "(no label)", close_url: menus_path.call } do %>
+      <p class="form-text"><%= admin_status_badge(@selected) %></p>
+      <% if @selected.admin_navigation_read_only? %>
+        <p class="form-text">Items linking to /admin can be moved but not changed.</p>
+      <% end %>
+      <%= form_with(model: @selected, scope: model_key,
+                    url: (@kind == "header" ? admin_menu_item_path(@selected) : admin_footer_item_path(@selected)),
+                    method: :patch, local: true, data: { turbo: false }) do |form| %>
+        <%= hidden_field_tag :return_url, menus_path.call %>
+        <fieldset <%= "disabled" if read_only %>>
+          <%= render "item_fields", form: form, read_only: read_only %>
+        </fieldset>
+        <div class="admin-form-actions">
+          <%= link_to("Close", menus_path.call, class: "btn btn-secondary", target: "_self") %>
+          <%= form.submit "Save item", class: "btn btn-primary", disabled: read_only %>
+          <%= render "shared/publish_checkbox" %>
+        </div>
+      <% end %>
+      <% if can_change && !@selected.admin_navigation_read_only? %>
+        <div class="admin-panel-danger">
+          <%= button_to("Delete this item",
+                        (@kind == "header" ? admin_delete_menu_item_path(@selected) : admin_delete_footer_item_path(@selected)),
+                        method:  :delete,
+                        params:  { return_url: menus_path.call },
+                        class:   "btn btn-outline-danger btn-sm",
+                        form:    { data: { turbo: false } },
+                        onclick: "return confirm('Delete this item? Items inside it move to the top level.');") %>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
 
   <datalist id="admin-page-links">
     <% @pages.each do |page| %>

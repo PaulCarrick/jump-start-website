@@ -87,6 +87,7 @@
   <% end %>
 
   <div class="admin-media">
+    <p class="form-text">Click a file to see its details, where it is used, and to change its group. They open over the library.</p>
     <div>
       <% if controller.get_items.empty? %>
         <p class="admin-list-empty admin-table-box">No files found.</p>
@@ -124,17 +125,13 @@
       <div class="admin-list-footer"><%= render 'shared/page_navigation' %></div>
     </div>
 
-    <aside class="admin-menu-panel admin-media-panel<%= ' is-empty' unless @selected %>" aria-label="Details of the chosen file">
-      <% if @selected %>
-        <%= render "details", image_file: @selected, library_path: library_path, can_change: can_change %>
-      <% else %>
-        <div class="admin-panel-empty">
-          <h2 class="admin-panel-title">Choose a file</h2>
-          <p class="form-text">Click a media file to see its details, where it is used, and to change its group.</p>
-        </div>
-      <% end %>
-    </aside>
   </div>
+
+  <% if @selected %>
+    <%= render layout: "shared/editor_dialog", locals: { title: @selected.name, close_url: library_path.call } do %>
+      <%= render "details", image_file: @selected, library_path: library_path, can_change: can_change %>
+    <% end %>
+  <% end %>
 
   <datalist id="media-groups">
     <% @group_counts.each_key do |group| %>
