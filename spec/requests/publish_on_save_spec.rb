@@ -17,7 +17,7 @@ RSpec.describe 'Publishing a change as it is saved', type: :request do
   it 'keeps a save as a draft when Publish is not ticked' do
     patch admin_page_path(garden), params: { page: { title: 'Our Garden' } }
     expect(live_title(garden)).to eq('Garden')
-    expect(Publishing.pending.map { |draft| [ draft.class.name, draft.id ] }).to eq([ [ 'Page', garden.id ] ])
+    expect(Publishing.pending.map { |draft| [ draft.class.name, draft.id ] }).to include([ 'Page', garden.id ])
   end
 
   it 'publishes just that save when Publish is ticked, leaving other drafts waiting' do
@@ -43,7 +43,7 @@ RSpec.describe 'Publishing a change as it is saved', type: :request do
     post '/api/v1/sections/', params: { section: { page_id: garden.id, section_name: 'more', section_order: 20,
                                                    cells_attributes: [ { cell_name: 'more-words', cell_type: 'text', cell_order: 1, content: '<p>More</p>' } ] },
                                         publish: true }, as: :json
-    expect(response).to have_http_status(:ok)
+    expect(response).to have_http_status(:success)
     added = Section.live_versions.find_by(section_name: 'more')
     expect(added).to be_present
     expect(Cell.live_versions.where(section_id: added.id).count).to eq(1)

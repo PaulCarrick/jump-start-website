@@ -61,7 +61,9 @@ RSpec.describe 'Page editor (the overlay on the page)', type: :request do
   end
 
   it 'removes a new, never-published section when its Add section is cancelled' do
-    added = create(:section, page: page_record, content_type: 'garden-content', section_name: 'added', section_order: 30)
+    get admin_add_section_to_existing_page_path(page_record, new_section: true)
+    added = Section.where(page_id: page_record.id).order(:id).last
+    expect(added.id).not_to eq(second.id)
     get admin_page_editor_done_path(page_record, canceled: 'true', new_section: 'true', section_id: added.id)
     expect(Section.where(id: added.id)).not_to exist
     expect(response.body).to include('"action":"canceled"')

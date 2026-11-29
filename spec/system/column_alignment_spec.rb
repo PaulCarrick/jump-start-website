@@ -25,6 +25,5 @@ RSpec.describe 'Column alignment on public pages', type: :system do
     expect(row[:class].split.count('pt-5')).to eq(1)
     positions = page.evaluate_script("Array.from(document.querySelector('#alignment-row').children).map(c => c.getBoundingClientRect().top)")
     expect((positions[0] - positions[1]).abs).to be < 1
-
   end
 end

@@ -449,6 +449,9 @@ export default class extends Controller {
     overlay.querySelector('.page-editor-overlay-title').textContent = choice.title || 'Editor';
     const frame = overlay.querySelector('iframe');
     frame.title = choice.title || 'Editor';
+    // The address is set before the frame is on the page, so the only loads
+    // counted are the editor's own pages (not an empty frame first).
+    frame.src = choice.url;
     this.frameLoads = 0;
     frame.addEventListener('load', () => { this.frameLoads += 1; });
     overlay.querySelector('.page-editor-overlay-close').addEventListener('click', () => this.closeEditor());
@@ -459,7 +462,6 @@ export default class extends Controller {
     this.overlay = overlay;
     this.frame = frame;
     overlay.showModal();
-    frame.src = choice.url;
   }
 
   closeEditor({ changed = this.frameLoads > 1 } = {}) {
@@ -477,7 +479,8 @@ export default class extends Controller {
     const details = event.data || {};
     if (details.type !== 'page-editor') return;
     if (details.action === 'canceled') {
-      this.closeEditor();
+      // Loads: the editor, then perhaps this done page; more means a save inside.
+      this.closeEditor({ changed: this.frameLoads > 2 });
       return;
     }
     this.overlay?.close();

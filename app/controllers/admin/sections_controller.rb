@@ -256,5 +256,4 @@ class Admin::SectionsController < Admin::AbstractAdminController
       formatting:       {}
     )
   end
-
 end

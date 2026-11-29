@@ -87,6 +87,8 @@ class Admin::PagesController < Admin::AbstractAdminController
     set_item
     raise ActiveRecord::RecordNotFound, "Page not found." unless get_item
 
+    # It goes back to the page in editing mode (the editor opened on its own).
+    Admin::PageEditingController.start_session(session, get_item)
     render :editor_done, layout: false
   end
 
@@ -257,5 +259,4 @@ class Admin::PagesController < Admin::AbstractAdminController
 
     instance_variable_set(get_singular_record_name, @result)
   end
-
 end

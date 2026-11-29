@@ -118,7 +118,8 @@ RSpec.describe 'The page editor overlay', type: :system do
 
   it 'adds a column to a section and opens it in the overlay' do
     start_editing
-    right_click_and_choose(find("[data-section-id='#{first_section.id}']", match: :first), 'Edit section')
+    find("[data-section-id='#{first_section.id}']", match: :first).hover
+    within("[data-section-id='#{first_section.id}'] .page-edit-section-handle") { click_button 'Edit this section' }
     within_page_editor do
       click_button '+ Add column'
       expect(page).to have_content('Column added.')

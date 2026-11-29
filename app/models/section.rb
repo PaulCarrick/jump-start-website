@@ -222,7 +222,7 @@ class Section < ApplicationRecord
   private
 
   def duplicate_name_problem(name, new_names, whole_group, page_id)
-    return(whole_group ? "Please enter a name for the new group." : "Please enter a name for the copy.") if name.blank?
+    return (whole_group ? "Please enter a name for the new group." : "Please enter a name for the copy.") if name.blank?
     unless name.match?(/\A[\w\-. ]+\z/)
       return "The name can only use letters, numbers, spaces, dots, dashes and underscores."
     end
