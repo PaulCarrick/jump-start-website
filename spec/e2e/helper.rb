@@ -169,7 +169,7 @@ module AdminE2E
   def create_image(name = 'e2e-image', group: 'E2E Gallery', order: 1)
     area('image_files'); click_link 'New Image'; fill_field 'Name*', with: name
     attach_file 'Upload Image*', Rails.root.join('spec/fixtures/files/sample.jpg')
-    select 'JPEG', from: 'Mime Type'; find('#group-field').set(group); find('#slide-order-field').set(order.to_s)
+    find('#group-field').set(group); find('#slide-order-field').set(order.to_s)
     quill("Caption #{name}", index: 0); quill("Description #{name}", index: 1)
     click_button 'Save Image'
     expect(page).to have_current_path('/admin/image_files', ignore_query: true)

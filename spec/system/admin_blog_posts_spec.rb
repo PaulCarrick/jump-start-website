@@ -67,7 +67,9 @@ RSpec.describe "Admin Blog Posts", type: :system do
     end
 
     it "finds a Post with a given posted date" do
-      formatted_date = Date.today.strftime("%Y-%m-%d")
+      # The search compares the date the database stores (UTC), which is not
+      # the computer's own date in the evening west of Greenwich.
+      formatted_date = blog_post.posted.utc.to_date.iso8601
 
       visit admin_blog_posts_path
 

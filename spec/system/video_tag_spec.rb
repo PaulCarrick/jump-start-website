@@ -19,4 +19,18 @@ RSpec.describe 'Video tags in a column', type: :system do
       expect(page).to have_no_content('VideoImage')
     end
   end
+
+  it 'links every tag in a column and uses the words after | as the link text' do
+    create(:image_file, name: 'first-dance', caption: '', mime_type: 'video/mp4')
+    create(:cell, section: section, section_name: 'wedding-text', image: nil, link: nil,
+                  content: '<ol><li>VideoImage:"joy-ryan-wedding|The ceremony"</li>' \
+                           '<li>VideoImage:&quot;first-dance&quot;</li>' \
+                           '<li>VideoImage:"no-such-file|The toasts"</li></ol>')
+    visit page_path('wedding')
+    expect(page).to have_link('The ceremony')
+    expect(page).to have_link('first-dance')
+    expect(page).to have_content('The toasts')
+    expect(page).to have_no_link('The toasts')
+    expect(page).to have_no_content('VideoImage')
+  end
 end

@@ -15,10 +15,9 @@ import {
   handleImageGroup,
   handleImageArray,
   processVideoImages,
-  processVideoImageTag,
+  handleVideoImageTag,
   imageFileFindByName,
   missingImageUrl,
-  VIDEO_IMAGE_PATTERN,
 } from "./imageProcessingUtilities.jsx";
 
 /**
@@ -214,11 +213,7 @@ const processCells = (
 function processCell(cell) {
   if (!cell) return;
 
-  if (cell.content) {
-    const match = cell.content.match(VIDEO_IMAGE_PATTERN);
-
-    if (match) cell.content = processVideoImageTag(cell.content, match[1]);
-  }
+  if (cell.content) cell.content = handleVideoImageTag(cell.content);
 
   if (cell.formatting && cell.formatting["classes"]) {
     let classes = cell.formatting["classes"];
