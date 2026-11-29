@@ -546,10 +546,11 @@ body .btn.admin-navigation-readonly:disabled {
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
   font-size: 13px;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 0.15s;
 }
 .page-editing-section:hover > .page-edit-section-handle,
-.page-edit-section-handle:focus-within { opacity: 1; }
+.page-edit-section-handle:focus-within { opacity: 1; pointer-events: auto; }
 .page-edit-section-handle .page-edit-drag { cursor: grab; padding: 2px 8px; color: #1d2433; user-select: none; }
 .page-edit-section-handle button { border: 0; background: transparent; padding: 2px 8px; border-radius: 6px; color: #1d2433; }
 .page-edit-section-handle button:hover, .page-edit-section-handle button:focus { background: #eef4ff; outline: none; }

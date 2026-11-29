@@ -88,14 +88,21 @@ export default class extends Controller {
     // Links and form fields inside the page keep their own menu only with Shift.
     event.preventDefault();
     this.close();
-    const choice = this.target(event.target, event.clientY);
+    // The section's floating handle sits over the top of its first column:
+    // right-clicking it means the part of the page underneath.
+    let element = event.target;
+    if (element.closest?.('.page-edit-section-handle')) {
+      element = document.elementsFromPoint(event.clientX, event.clientY)
+        .find(each => !each.closest('.page-edit-section-handle')) || element;
+    }
+    const choice = this.target(element, event.clientY);
     const menu = document.createElement('div');
     menu.className = 'page-edit-menu';
     menu.setAttribute('role', 'menu');
     // The part under the pointer first; on a column, its section as well
     // (and the column when the pointer was in the space around it).
-    const section = event.target.closest?.('[data-section-id]');
-    const cell = event.target.closest?.('[data-cell-id]');
+    const section = element.closest?.('[data-section-id]');
+    const cell = element.closest?.('[data-cell-id]');
     const choices = [ choice ];
     if (cell && section) {
       const cellChoice = this.target(cell, null);
