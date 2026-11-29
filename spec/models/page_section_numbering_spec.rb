@@ -39,11 +39,11 @@ RSpec.describe "Page section numbering", type: :model do
     expect(page_record.sections).to be_empty
   end
 
-  it "only renumbers the section group displayed by the page" do
+  it "only renumbers the page's own sections" do
     shown = create(:section, page: page_record, section_order: 12)
-    hidden = create(:section, page: page_record, content_type: "another-group", section_order: 17)
+    elsewhere = create(:section, section_order: 17)
     page_record.renumber_sections!
     expect(shown.reload.section_order).to eq(10)
-    expect(hidden.reload.section_order).to eq(17)
+    expect(elsewhere.reload.section_order).to eq(17)
   end
 end

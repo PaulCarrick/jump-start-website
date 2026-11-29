@@ -104,7 +104,7 @@ class Publishing
     historical = versions.order(system_period: :desc).first!
     record = model.pending_versions.find_by(id: id) || model.live_versions.find_by(id: id) || raise(ActiveRecord::RecordNotFound)
     PublishingContext.editing = true
-    record.assign_attributes(review_attributes(historical))
+    record.assign_attributes(review_attributes(historical).slice(*record.class.column_names))
     record.temporal_deleted = false
     record.save!
     record

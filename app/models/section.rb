@@ -34,7 +34,7 @@ class Section < ApplicationRecord
   validates :section_name, format: { with: /\A[\w\-. ]+\z/, message: "can only use letters, numbers, spaces, dots, dashes and underscores" }, allow_blank: true, if: :section_name_changed?
 
   def self.ransackable_attributes(auth_object = nil)
-    %w[section_name section_group image link description]
+    %w[page_id section_name section_group image link description]
   end
 
   def self.ransackable_associations(auth_object = nil)

@@ -67,7 +67,7 @@ RSpec.describe Cell, type: :model do
 
   describe ".ransackable_attributes" do
     it "returns ransackable attributes" do
-      expect(Cell.ransackable_attributes).to eq([ "cell_name", "image", "link", "content" ])
+      expect(Cell.ransackable_attributes).to eq([ "cell_name", "section_name", "image", "link", "content" ])
     end
   end
 

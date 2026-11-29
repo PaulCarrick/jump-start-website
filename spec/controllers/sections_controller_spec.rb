@@ -18,13 +18,13 @@ RSpec.describe SectionController, type: :controller do
       end
 
       it "paginates the results" do
-        get :index, params: { q: { content_type_eq: "type1" }, page: 1, limit: 3 }
+        get :index, params: { q: { page_id_eq: page1.id }, page: 1, limit: 3 }
         expect(assigns(:pagy)).to be_present
         expect(assigns(:results)).to include(section1, section2)
       end
 
       it "filters sections based on Ransack query" do
-        get :index, params: { q: { content_type_eq: "type2" } }
+        get :index, params: { q: { page_id_eq: page2.id } }
         expect(assigns(:results)).to include(section3)
         expect(assigns(:results)).not_to include(section1, section2)
       end

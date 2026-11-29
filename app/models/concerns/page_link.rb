@@ -17,10 +17,14 @@ module PageLink
 
   private
 
-  # A link typed as "/<page name>" is linked to that page; any other link
-  # is not linked to a page.
+  # A link typed as "/<page name>" is linked to that page. Any other link is
+  # not linked to a page, unless the page was chosen along with it.
   def link_to_page
     name = read_attribute("link").to_s.strip[PAGE_ADDRESS, 1]
-    self.page = name.present? ? Page.find_by(name: name) : nil
+    named_page = Page.find_by(name: name) if name.present?
+    return self.page = named_page if named_page
+    return if will_save_change_to_attribute?("page_id") && page_id.present?
+
+    self.page = nil
   end
 end

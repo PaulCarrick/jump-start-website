@@ -149,7 +149,9 @@ module BitemporalRecord
     self.base_updated_at = attribute_in_database('updated_at')
     self.version = self.class.unscoped.where(id: id).maximum(:version).to_i + 1
     self.temporal_state = 'draft'
-    values = attributes.merge('validity' => Arel.sql("'empty'::tstzrange"))
+    # Only real columns: virtual attributes (an ignored old column kept for
+    # older clients) are not stored.
+    values = attributes.slice(*self.class.column_names).merge('validity' => Arel.sql("'empty'::tstzrange"))
     self.class.unscoped.insert_all!([ values ])
     self.validity = nil
     1

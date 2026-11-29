@@ -73,7 +73,7 @@ RSpec.describe Section, type: :model do
 
   describe ".ransackable_attributes" do
     it "returns ransackable attributes" do
-      expect(Section.ransackable_attributes).to eq([ "section_name", "section_group", "image", "link", "description" ])
+      expect(Section.ransackable_attributes).to eq([ "page_id", "section_name", "section_group", "image", "link", "description" ])
     end
   end
 

@@ -27,11 +27,17 @@ class Cell < ApplicationRecord
   scope :for_section, ->(section_id) { where(section_id: section_id).order(:cell_order) }
 
   # Searching columns by section name ("section_name_cont") searches their
-  # section's current name.
-  ransack_alias :section_name, :section_section_name
+  # section's current name (its newest version), not the old stored copy.
+  ransacker :section_name do
+    Arel.sql(<<~SQL.squish)
+      (SELECT sections.section_name FROM sections
+       WHERE sections.id = cells.section_id AND NOT sections.temporal_deleted
+       ORDER BY sections.version DESC LIMIT 1)
+    SQL
+  end
 
   def self.ransackable_attributes(auth_object = nil)
-    %w[cell_name image link content]
+    %w[cell_name section_name image link content]
   end
 
   def self.ransackable_associations(auth_object = nil)
