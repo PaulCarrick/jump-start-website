@@ -84,7 +84,7 @@ class PublishingReview
   def page_for_section(section)
     return if section.nil?
 
-    current(Page, section.page_id) || Page.unscoped.where(section: section.content_type, temporal_deleted: false).order(version: :desc).first
+    current(Page, section.page_id)
   end
 
   def page_group(page)

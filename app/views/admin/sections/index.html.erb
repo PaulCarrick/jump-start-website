@@ -41,7 +41,7 @@
       </div>
       <div class="row">
         <div class="col-2">
-          <%= sortable_column('Type', 'content_type', "sections") %>
+          <%= sortable_column('Page', 'page_id', "sections") %>
         </div>
         <div class="col-2">
           <%= sortable_column('Name', 'section_name', "sections") %>
@@ -58,7 +58,7 @@
       </div>
       <div class="row">
         <div class="col-2">
-          <%= section.content_type %>
+          <%= section.page&.name %>
         </div>
         <div class="col-2">
           <%= section.section_name %>
@@ -89,10 +89,10 @@
                       html:   { target: "_self", "data-turbo": "false", "data-turbolinks": "false" } do |form| %>
     <div class="row mb-2">
       <div class="col-2">
-        <%= form.label :content_type_cont, "Content Type", class: "form-label" %>
+        <%= form.label :page_name_cont, "Page Name", class: "form-label" %>
       </div>
       <div class="col-4">
-        <%= form.search_field :content_type_cont %>
+        <%= form.search_field :page_name_cont %>
       </div>
       <div class="col-2">
         <%= form.label :section_name_cont, "Section Name", class: "form-label" %>

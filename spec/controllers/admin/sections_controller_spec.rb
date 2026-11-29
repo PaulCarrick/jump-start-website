@@ -51,10 +51,9 @@ RSpec.describe Admin::SectionsController, type: :controller do
   end
 
   describe "GET #new" do
-    it "assigns a new instance of the model and loads content types" do
+    it "assigns a new instance of the model" do
       get :new, params: { new_section: "true" }
       expect(assigns(:_section)).to be_a_new(Section)
-      expect(assigns(:content_types)).to eq(Section.distinct.pluck(:content_type))
     end
   end
 
@@ -83,10 +82,9 @@ RSpec.describe Admin::SectionsController, type: :controller do
   end
 
   describe "GET #edit" do
-    it "assigns the requested record and loads content types" do
+    it "assigns the requested record" do
       get :edit, params: { id: section.id }
       expect(assigns(:_section)).to eq(section)
-      expect(assigns(:content_types)).to eq(Section.distinct.pluck(:content_type))
     end
   end
 

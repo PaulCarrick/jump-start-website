@@ -1190,7 +1190,7 @@ ALTER SEQUENCE public.blog_posts_identities_id_seq OWNED BY public.blog_posts_id
 CREATE TABLE public.cells (
     id bigint NOT NULL,
     cell_name character varying NOT NULL,
-    section_name character varying NOT NULL,
+    section_name character varying,
     cell_type character varying,
     cell_order integer,
     content text,
@@ -1242,7 +1242,7 @@ ALTER SEQUENCE public.cells_id_seq OWNED BY public.cells.id;
 CREATE TABLE public.cells_history (
     id bigint DEFAULT nextval('public.cells_id_seq'::regclass) NOT NULL,
     cell_name character varying NOT NULL,
-    section_name character varying NOT NULL,
+    section_name character varying,
     cell_type character varying,
     cell_order integer,
     content text,
@@ -1748,7 +1748,7 @@ ALTER SEQUENCE public.menu_items_identities_id_seq OWNED BY public.menu_items_id
 CREATE TABLE public.pages (
     id bigint NOT NULL,
     name character varying NOT NULL,
-    section character varying NOT NULL,
+    section character varying,
     title character varying,
     access character varying,
     created_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
@@ -1794,7 +1794,7 @@ ALTER SEQUENCE public.pages_id_seq OWNED BY public.pages.id;
 CREATE TABLE public.pages_history (
     id bigint DEFAULT nextval('public.pages_id_seq'::regclass) NOT NULL,
     name character varying NOT NULL,
-    section character varying NOT NULL,
+    section character varying,
     title character varying,
     access character varying,
     created_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
@@ -2855,11 +2855,11 @@ ALTER TABLE ONLY public.image_files
 
 
 --
--- Name: cells index_cells_on_cell_name_and_section_name_period; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: cells index_cells_on_cell_name_and_section_id_period; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.cells
-    ADD CONSTRAINT index_cells_on_cell_name_and_section_name_period EXCLUDE USING gist (cell_name WITH =, section_name WITH =, validity WITH &&) WHERE ((NOT temporal_deleted));
+    ADD CONSTRAINT index_cells_on_cell_name_and_section_id_period EXCLUDE USING gist (cell_name WITH =, section_id WITH =, validity WITH &&) WHERE ((NOT temporal_deleted));
 
 
 --
@@ -2876,14 +2876,6 @@ ALTER TABLE ONLY public.image_files
 
 ALTER TABLE ONLY public.pages
     ADD CONSTRAINT index_pages_on_name_period EXCLUDE USING gist (name WITH =, validity WITH &&) WHERE ((NOT temporal_deleted));
-
-
---
--- Name: pages index_pages_on_section_period; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.pages
-    ADD CONSTRAINT index_pages_on_section_period EXCLUDE USING gist (section WITH =, validity WITH &&) WHERE ((NOT temporal_deleted));
 
 
 --
@@ -3773,6 +3765,7 @@ ALTER TABLE ONLY public.cells
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261129120000'),
 ('20261111120000'),
 ('20261109120000'),
 ('20261108160000'),

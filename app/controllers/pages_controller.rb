@@ -46,7 +46,7 @@ class PagesController < ApplicationController
 
   def build_contents
     contents = []
-    sections = Section.enabled.by_content_type(@page.section)
+    sections = Section.enabled.for_page(@page.id)
 
     set_focused_section(sections)
 

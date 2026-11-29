@@ -66,7 +66,7 @@ module AdminNavigationHelper
   def admin_record_label(record)
     case record
     when Page then "Page: #{record.title.presence || record.name}"
-    when Section then "Section #{record.section_name} (#{record.content_type})"
+    when Section then "Section #{record.section_name}#{" (page #{record.page.name})" if record.page}"
     when Cell then "Column #{record.cell_name}"
     when MenuItem then "Header menu: #{record.label}"
     when FooterItem then "Footer: #{record.label}"

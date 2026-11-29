@@ -68,10 +68,10 @@ RSpec.describe Admin::CellsController, type: :controller do
   end
 
   describe "GET #new" do
-    it "assigns a new instance of the model and loads section names" do
+    it "assigns a new instance of the model and loads the sections to choose from" do
       get :new
       expect(assigns(:_cell)).to be_a_new(Cell)
-      expect(assigns(:section_names)).to eq(Section.distinct.pluck(:section_name))
+      expect(assigns(:section_choices)).to eq(Section.choices)
     end
   end
 
@@ -100,10 +100,10 @@ RSpec.describe Admin::CellsController, type: :controller do
   end
 
   describe "GET #edit" do
-    it "assigns the requested record and loads section names" do
+    it "assigns the requested record and loads the sections to choose from" do
       get :edit, params: { id: cell.id }
       expect(assigns(:_cell)).to eq(cell)
-      expect(assigns(:section_names)).to eq(Cell.distinct.pluck(:section_name))
+      expect(assigns(:section_choices)).to eq(Section.choices)
     end
   end
 

@@ -13,7 +13,7 @@ class Admin::CellsController < Admin::AbstractAdminController
     @has_query         = true
     @has_sort          = true
     @model_class       = Cell
-    @section_names     = []
+    @section_choices   = []
     @images            = []
     @groups            = []
     @videos            = []
@@ -148,7 +148,7 @@ class Admin::CellsController < Admin::AbstractAdminController
   private
 
   def setup_options
-    @section_names = Section.distinct.order(:section_name).pluck(:section_name)
+    @section_choices = Section.choices
     @images        = ImageFile.images
     @groups        = ImageFile.distinct.order(:group).pluck(:group)
     @videos        = ImageFile.videos
@@ -162,9 +162,9 @@ class Admin::CellsController < Admin::AbstractAdminController
       options: {}
     )
 
-    if attributes.key?(:section_name)
-      attributes[:section_id] = Section.find_by(section_name: attributes[:section_name])&.id
-    end
+    # Older clients name the section instead of giving its id.
+    name = attributes.delete(:section_name)
+    attributes[:section_id] ||= Section.find_by(section_name: name)&.id if name.present?
 
     attributes
   end

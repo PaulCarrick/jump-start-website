@@ -4,36 +4,47 @@
 class Section < ApplicationRecord
   include Enableable
   include BitemporalRecord
+  # A section's page is its page_id. The old content type (matched against a
+  # page's "Section" field) is no longer stored; older API clients and imports
+  # may still send it, and it is ignored. The column is removed in a later
+  # release.
+  self.ignored_columns += %w[content_type]
+  attribute :content_type, :string
+
   has_many :cells, -> { order(cell_order: :asc) }, dependent: :destroy, primary_key: :id, foreign_key: :section_id, inverse_of: :section
   accepts_nested_attributes_for :cells, allow_destroy: true
   belongs_to :page, primary_key: :id, foreign_key: :page_id, inverse_of: :sections
 
   after_find :verify_checksum, unless: -> { Thread.current[:skip_checksum_verification] }
   after_find :setup_formatting
-  after_update :rename_cells, if: :saved_change_to_section_name?
 
   include Checksum
   include Validation
 
-  scope :by_content_type, ->(type) {
-    where(content_type: type)
+  scope :for_page, ->(page_id) {
+    where(page_id: page_id)
       .order(:section_order)
       .includes(:cells)
       .references(:cells)
       .order("cells.cell_order ASC")
   }
-  scope :content_types, ->() { all.distinct.order(:content_type).pluck(:content_type) }
   scope :names, ->() { all.distinct.order(:section_name).pluck(:section_name) }
 
   validates :section_name, presence: true, uniqueness: { conditions: -> { working_or_live } }
   validates :section_name, format: { with: /\A[\w\-. ]+\z/, message: "can only use letters, numbers, spaces, dots, dashes and underscores" }, allow_blank: true, if: :section_name_changed?
 
   def self.ransackable_attributes(auth_object = nil)
-    %w[content_type section_name image link description]
+    %w[page_id section_name section_group image link description]
   end
 
   def self.ransackable_associations(auth_object = nil)
-    []
+    %w[page]
+  end
+
+  # The sections a column may be moved to, for the column editor's list:
+  # [{ id:, name: }], by name. The column is saved with the id.
+  def self.choices
+    order(:section_name).map { |section| { id: section.id, name: section.section_name } }
   end
 
   def renderable_section(public_view: false)
@@ -236,7 +247,6 @@ class Section < ApplicationRecord
       child = cell.dup
       child.cell_name = copy_cell_name(cell.cell_name, source.section_name, name, reserved_cell_names)
       reserved_cell_names << child.cell_name
-      child.section_name = copy.section_name
       child.formatting = with_expandable_suffix(cell.formatting, expandable_suffix) if expandable_suffix
       copy.cells << child
     end
@@ -383,7 +393,7 @@ class Section < ApplicationRecord
   def generate_cell(section_name, cell_name, description, image, link,
                     cell_order = 1, width = "100%", cell_type = "text")
     cell              = Cell.new
-    cell.section_name = section_name
+    cell.section_id   = id
     cell.cell_name    = cell_name
     cell.cell_type    = cell_type
     cell.cell_order   = cell_order
@@ -590,14 +600,6 @@ class Section < ApplicationRecord
 
     unless skip_check || validate_html(description, :description)
       errors.add(:base, "Invalid HTML in Description.")
-    end
-  end
-
-  # Columns keep their section's name (the page uses it as the section's
-  # anchor), so a renamed section renames them too, as drafts like any edit.
-  def rename_cells
-    Cell.where(section_id: id).where.not(section_name: section_name).find_each do |cell|
-      cell.update!(section_name: section_name)
     end
   end
 end

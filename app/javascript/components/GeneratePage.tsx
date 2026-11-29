@@ -6,7 +6,6 @@ import ErrorBoundary                  from "./ErrorBoundary";
 import {
   renderTitle,
   renderPageName,
-  renderSectionName,
   renderAccess
 }                          from "./renderUtilities";
 import { createPage }      from "../services/pageService";
@@ -23,7 +22,6 @@ interface Options {
 interface GeneratePageProps {
   title?: string | null;
   name?: string | null;
-  section?: string | null;
   access?: string | null;
   options?: Options;
   onFinished?: ((page: Page) => void) | null;
@@ -34,7 +32,6 @@ interface GeneratePageProps {
 const GeneratePage: React.FC<GeneratePageProps> = ({
                                                      title = null,
                                                      name = null,
-                                                     section = null,
                                                      access = null,
                                                      options = {} as Options,
                                                      onFinished = () => null,
@@ -45,7 +42,6 @@ const GeneratePage: React.FC<GeneratePageProps> = ({
                                                      id:          null,
                                                      title:       title,
                                                      name:        name,
-                                                     section:     section,
                                                      sections:    [],
                                                      access:      access || null,
                                                      menu_item:   menuItem || null,
@@ -62,7 +58,7 @@ const GeneratePage: React.FC<GeneratePageProps> = ({
   };
 
   const canGenerate = (): boolean => {
-    let result: boolean = isPresent(pageData.name) && isPresent(pageData.section);
+    let result: boolean = isPresent(pageData.name);
 
     return result;
   }
@@ -87,7 +83,6 @@ const GeneratePage: React.FC<GeneratePageProps> = ({
           <div id="GeneratePage">
             {renderTitle(pageData.title, setValue)}
             {renderPageName(pageData.name, setValue)}
-            {renderSectionName(pageData.section, null, setValue, false, 'section')}
             {renderAccess(pageData.access, setValue)}
             {canGenerate() ? (
                 <>

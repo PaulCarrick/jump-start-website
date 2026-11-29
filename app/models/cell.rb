@@ -2,7 +2,16 @@
 class Cell < ApplicationRecord
   include Enableable
   include BitemporalRecord
+  # A column's section is its section_id. Its own copy of the section's name
+  # is no longer stored (the column is removed in a later release):
+  # section_name reads the section's current name, and a name given without a
+  # section_id (older API clients, imports) is used once, to find the section.
+  self.ignored_columns += %w[section_name]
+  attribute :section_name, :string
+
   belongs_to :section, primary_key: :id, foreign_key: :section_id, inverse_of: :cells
+
+  before_validation :find_section_by_name
 
   after_find :verify_checksum, unless: -> { Thread.current[:skip_checksum_verification] }
 
@@ -15,14 +24,33 @@ class Cell < ApplicationRecord
   validates :width, format: { with: /\A(auto|\d{1,4}(\.\d+)?(%|px|rem|em|vw))\z/, message: "must be auto or a size such as 100% or 300px" },
                     allow_blank: true
 
-  scope :by_section_name, ->(name) { where(section_name: name).order(:cell_order) }
+  scope :for_section, ->(section_id) { where(section_id: section_id).order(:cell_order) }
+
+  # Searching columns by section name ("section_name_cont") searches their
+  # section's current name (its newest version), not the old stored copy.
+  ransacker :section_name do
+    Arel.sql(<<~SQL.squish)
+      (SELECT sections.section_name FROM sections
+       WHERE sections.id = cells.section_id AND NOT sections.temporal_deleted
+       ORDER BY sections.version DESC LIMIT 1)
+    SQL
+  end
 
   def self.ransackable_attributes(auth_object = nil)
     %w[cell_name section_name image link content]
   end
 
   def self.ransackable_associations(auth_object = nil)
-    []
+    %w[section]
+  end
+
+  def section_name
+    section&.section_name || super
+  end
+
+  # Pages and editors read a column's section name from its JSON.
+  def serializable_hash(options = nil)
+    super.merge("section_name" => section_name)
   end
 
   def self.generate_unique_name(prefix = "new-column_")
@@ -37,20 +65,11 @@ class Cell < ApplicationRecord
 
   private
 
-  def populate_section_id_from_name
-    return if section_id.present?
+  def find_section_by_name
+    return if section_id.present? || section.present?
 
-    section = Section.find_by(section_name: section_name) if section_name.present?
-
-    if section
-      self.section_id = section.id
-    else
-      error       = "No section ID is present and cannot find session by name."
-
-      errors.add(:section_id, error)
-      Rails.logger.error error
-      raise ActiveRecord::RecordInvalid.new(self)
-    end
+    name = attributes["section_name"]
+    self.section = Section.find_by(section_name: name) if name.present?
   end
 
   def verify_checksum

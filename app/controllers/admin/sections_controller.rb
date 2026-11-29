@@ -12,7 +12,6 @@ class Admin::SectionsController < Admin::AbstractAdminController
     @has_query         = true
     @has_sort          = true
     @model_class       = Section
-    @content_types     = []
     @images            = []
     @groups            = []
     @videos            = []
@@ -195,7 +194,6 @@ class Admin::SectionsController < Admin::AbstractAdminController
   private
 
   def setup_options
-    @content_types = Section.distinct.order(:content_type).pluck(:content_type)
     @images        = ImageFile.images
     @groups        = ImageFile.distinct.order(:group).pluck(:group)
     @videos        = ImageFile.videos
@@ -251,7 +249,6 @@ class Admin::SectionsController < Admin::AbstractAdminController
   def get_params
     params.require(:section).permit(:enabled,
       :page_id,
-      :content_type,
       :section_name,
       :section_group,
       :section_order,

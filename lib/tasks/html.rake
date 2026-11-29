@@ -42,7 +42,7 @@ namespace :html do
 
         section.save!
       rescue => e
-        identifier = "(#{section.id} - #{section.content_type} #{section.section_order})"
+        identifier = "(#{section.id} - #{section.section_name} #{section.section_order})"
 
         display_error(e, section, identifier, section.description, section.formatting)
 

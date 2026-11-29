@@ -117,7 +117,7 @@ Every page is built from three levels:
 - A **section** is a block on the page, one under the other. Each section holds one or more columns.
 - A **column** holds text, a picture, a video, or text with a picture.
 
-A page's **Section** field and a section's **Section group** field do different things. The page's Section field names the set of sections shown on that page. A section's Section group ties neighbouring sections together so they move and are duplicated together.
+Pages, sections and columns are tied together by the records themselves, not by their names: a section belongs to the page it was added to, and a column to its section. So any name can be changed at any time, and nothing comes apart. A section's **Section group** ties neighbouring sections together so they move and are duplicated together.
 
 ## Pages
 
@@ -156,13 +156,12 @@ The editor on the right can also fill a whole window, which gives long text and 
 1. Open the page's workspace and choose **Page settings**.
 2. Change what you need:
    - **Title**: the name shown in the browser tab and in lists.
-   - **Name**: the page's address (`portfolio` is `/portfolio`). Changing it changes the address, so update menu links to match.
+   - **Name**: the page's address (`portfolio` is `/portfolio`). Changing it changes the address. Menu and footer items that go to the page follow it to the new address; links typed into a column's text, and bookmarks, still use the old one.
    - **Access**: who may see the page. Leave it empty for everyone.
-   - **Section**: which set of sections the page shows. Change it only to show another set.
    - **Enabled**: switch off to hide the whole page.
 3. Choose **Save Page**, then publish.
 
-![Page settings: Enabled, Title, Name, Access and Section](../public/admin-help/page-settings.webp)
+![Page settings: Enabled, Title, Name and Access](../public/admin-help/page-settings.webp)
 
 ### How to change the text of a column
 
@@ -373,7 +372,7 @@ While editing a page on the site (**Edit Page**), right-click a section and choo
 
 Columns are normally edited in the panel of the [page workspace](#the-page-workspace). The **Columns** list under Page parts shows every column with a small preview and can open the classic column editor, which has the same fields on one long form.
 
-**Moving a column to another section.** In the classic column editor, **Section this column belongs to** moves the column into the section you choose; it does not rename anything. While a move is set, a yellow note says where the column will go (with **Keep it in …** to undo it), and **Save Column** asks before moving it. To rename a section, change its **Section name** in the section's panel in the page workspace; its columns go with it. (In the page workspace a column's section cannot be changed.)
+**Moving a column to another section.** In the classic column editor, **Section this column belongs to** moves the column into the section you choose; it does not rename anything. While a move is set, a yellow note says where the column will go (with **Keep it in …** to undo it), and **Save Column** asks before moving it. To rename a section, change its **Section name** in the section's panel in the page workspace (or in the classic section editor); its columns stay in it. (In the page workspace a column's section cannot be changed.)
 
 ![The Columns list](../public/admin-help/columns-list.webp)
 
@@ -451,7 +450,7 @@ Hidden pictures stay in the list, faded, so their place is kept. Uploading to a 
 
 Each file is named after itself without its extension (`garden.jpg` becomes `garden`). If the name is taken it gets "-2", "-3" and so on, because pages find pictures by name. Anything that is not a picture, an MP4 video, an MP3 or a PDF is skipped with a message. The file's type is worked out from the file itself, so there is nothing to choose.
 
-**New Media** (top right) adds one file with its caption and description on the full form; it too takes the file's type from the file. Every file needs its own name: a name already used by another file in Media (published or still a draft) is refused when you save, since two files with one name could not both be published. A file's name can be changed until it is first published; after that it cannot, because pages refer to it.
+**New Media** (top right) adds one file with its caption and description on the full form; it too takes the file's type from the file. Every file needs its own name: a name already used by another file in Media (published or still a draft) is refused when you save, since two files with one name could not both be published. A file's name can be changed at any time: the sections and columns that use it (`ImageFile:`, `ImageSection:`, a `[name, name]` list, and `VideoImage:"name"` in their text) are changed to the new name with it, as drafts you publish together with the rename. Links to the file typed some other way, for example its address pasted into text, are not changed.
 
 ### How to upload while editing a column
 

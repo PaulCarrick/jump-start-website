@@ -28,14 +28,6 @@
   </div>
 
   <div class="mb-3">
-    <%= form.label :section, "Section", class: "form-label" %>
-    <%= form.text_field :section,
-                        class:       "form-control",
-                        placeholder: "Enter the sections associated with this page, if any"
-    %>
-  </div>
-
-  <div class="mb-3">
     <%= form.label :title, "Title", class: "form-label" %>
     <%= form.text_field :title, class: "form-control", placeholder: "Enter the title, if any" %>
   </div>
@@ -126,7 +118,7 @@
                     target: "_self" %>
       </div>
     <% else %>
-      <% if controller.get_item&.name.present? && controller.get_item&.section.present? %>
+      <% if controller.get_item&.name.present? %>
         <div class="mt-3">
           <%= link_to "Add Section",
                       admin_add_section_to_new_page_path(controller.get_item,

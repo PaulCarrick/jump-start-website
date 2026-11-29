@@ -2,6 +2,8 @@ class ImageFile < ApplicationRecord
   include Enableable
   include BitemporalRecord
   after_save :retain_temporal_upload
+  # Pages name media in their text, so a rename rewrites those references.
+  after_update :rewrite_media_references, if: :saved_change_to_name?
   after_find :verify_checksum, unless: -> { Thread.current[:skip_checksum_verification] }
 
   include Rails.application.routes.url_helpers
@@ -96,6 +98,11 @@ class ImageFile < ApplicationRecord
   end
 
   private
+
+  def rewrite_media_references
+    old_name, new_name = saved_change_to_name
+    MediaReferences.rename!(old_name, new_name)
+  end
 
   def retain_temporal_upload
     return unless has_attribute?(:attachment_blob_id) && attachment_blob_id.present?

@@ -52,7 +52,6 @@ RSpec.describe 'Create images while editing', type: :system do
   it 'refreshes the generator image list and preserves the new page draft' do
     visit new_admin_page_path
     replace_react '#name', 'unsaved-page'
-    replace_react '#section', 'Unsaved page section'
     click_button 'New Section'
     replace_react '#section_name', 'new-image-section'
     select 'Media Only', from: 'section_templates'
@@ -64,7 +63,6 @@ RSpec.describe 'Create images while editing', type: :system do
     find('select', text: '-- Select media --').find(:option, 'Created from generator').select_option
     click_button 'Generate Sections'
     expect(find('#name').value).to eq('unsaved-page')
-    expect(find('#section').value).to eq('Unsaved page section')
   end
 
   it 'keeps nested section edits when the image dialog is canceled' do

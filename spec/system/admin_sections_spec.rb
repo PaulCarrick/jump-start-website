@@ -12,9 +12,9 @@ RSpec.describe "Admin Sections", type: :system do
 
   let(:admin_user) { create(:user, access: "super") }
   let!(:site_setup) { SiteSetup.find_by(configuration_name: 'default') }
-  let!(:page_record) { create(:page, section: "Test Content Type") }
+  let!(:page_record) { create(:page, name: "test-content-page") }
   let!(:section) do
-    create(:section, page: page_record, content_type: page_record.section,
+    create(:section, page: page_record,
            section_name: "Test Section Name", section_order: 1,
            description: "<p>Test Description</p>")
   end
@@ -34,7 +34,7 @@ RSpec.describe "Admin Sections", type: :system do
 
     it "lists section metadata and rendered column content" do
       within '.auto-size' do
-        expect(page).to have_content("Test Content Type")
+        expect(page).to have_content("test-content-page")
         expect(page).to have_content("Test Section Name")
         expect(page).to have_content("Test Description")
       end
@@ -126,7 +126,7 @@ RSpec.describe "Admin Sections", type: :system do
     end
 
     it "prefills metadata and offers column editing" do
-      expect(find("#sectionNameDiv")).to have_content("Test Section Name")
+      expect(find("#sectionNameDiv")).to have_field("section_name", with: "Test Section Name")
       expect(page).to have_css('#section_order[value="1"]')
       expect(page).to have_content('Test Description')
       expect(page).to have_link('Edit Column')

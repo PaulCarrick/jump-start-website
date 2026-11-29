@@ -54,9 +54,8 @@ module AdminDefaultsSeed
     pages = {}
     data.fetch('pages').each do |row|
       existing = Page.unscoped.where(name: row.fetch('name'))
-        .or(Page.unscoped.where(section: row.fetch('section')))
       pages[row.fetch('id')] = existing.order(version: :desc).first || Page.create!(
-        row.except('id', 'menu_item_id', 'footer_item_id')
+        row.except('id', 'section', 'menu_item_id', 'footer_item_id')
       )
     end
 
@@ -65,16 +64,14 @@ module AdminDefaultsSeed
       page = pages.fetch(row.fetch('page_id'))
       sections[row.fetch('id')] = Section.unscoped.where(section_name: row.fetch('section_name'))
         .order(version: :desc).first || Section.create!(
-          row.except('id', 'page_id', 'checksum').merge('page_id' => page.id, 'content_type' => page.section)
+          row.except('id', 'page_id', 'content_type', 'checksum').merge('page_id' => page.id)
         )
     end
     data.fetch('cells').each do |row|
       section = sections.fetch(row.fetch('section_id'))
       next if Cell.unscoped.where(cell_name: row.fetch('cell_name'), section_id: section.id).exists?
 
-      Cell.create!(row.except('id', 'section_id', 'checksum').merge(
-        'section_id' => section.id, 'section_name' => section.section_name
-      ))
+      Cell.create!(row.except('id', 'section_id', 'section_name', 'checksum').merge('section_id' => section.id))
     end
   end
 
