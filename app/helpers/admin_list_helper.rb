@@ -50,7 +50,7 @@ module AdminListHelper
   end
 
   # Edit, plus a ⋯ menu with View, History and (for administrators) Delete.
-  # extra_links: more [label, path] pairs for the menu, such as "Classic editor".
+  # extra_links: more [label, path] pairs for the menu.
   def admin_row_actions(record, show_path:, edit_path:, delete_path:, extra_links: [])
     history_path = if BitemporalRecord::MODELS.include?(record.class.name)
                      admin_publishing_history_path(model: record.class.name, record_id: record.id)

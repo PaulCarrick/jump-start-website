@@ -115,3 +115,7 @@ Each stage: build, update the affected tests (system specs and `spec/e2e`), chec
 ## Suggested order and size
 
 1 → 2 → 3 → 4 → 5 → 6. Stages 1 and 2 give the biggest visible improvement for the least risk; Stage 5 is about as big as 1 to 4 together.
+
+## After the redesign: editing in an overlay on the page (2026-11-29)
+
+The page workspace (outline, preview and side panel, with its full-window view) and the classic page editor (`pages#edit` with its long form and Renumber Sections) were removed. Pages are now edited on the page itself: the Pages list opens the page in editing mode (`Admin::PagesController#edit` starts the editing session and redirects there), and each part's editor opens in an overlay over the page (`page_editing_controller.js`), a dialog covering 92% of the window each way with the editor in a frame. The frame shows `Admin::PagesController#editor` (the column, the section, or the page's settings with its outline) and any admin screen without the admin frame (`admin_overlay?`, from the browser's `Sec-Fetch-Dest: iframe`). Save, delete and Cancel go to `editor_done`, which tells the page to close the overlay and, after a save, reload where it was. Every editor's Save also has a **Publish** box (unticked by default): `PublishingRequests#publish_saved_changes` publishes the drafts that request saved, and leaves other drafts waiting. The section layout editor (`sections#edit`), the column editor of the Columns list (`cells#edit`) and the New page form are kept.

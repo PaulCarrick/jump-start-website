@@ -26,6 +26,7 @@ import {
 } from "../types/dataTypes";
 import { renderAccess, renderPageName, renderTitle } from "./renderUtilities";
 import AddPageToFooter from "./AddPageToFooter";
+import PublishCheckbox from "./PublishCheckbox";
 
 interface PageEditorProps {
   page?: Page | null;
@@ -49,6 +50,7 @@ const PageEditor: React.FC<PageEditorProps> = ({
   const [needPage, setNeedPage] = useState<boolean>(page === null);
   const [newSection, setNewSection] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [publish, setPublish] = useState<boolean>(false);
 
   // OnChange/OnBlur Callback
   // noinspection com.intellij.reactbuddy.ExhaustiveDepsInspection
@@ -172,8 +174,8 @@ const PageEditor: React.FC<PageEditorProps> = ({
       if (!deleteFooterItem(originalFooterItemId, setError)) return;
     }
 
-    if (pageData.id) result = updatePage(pageData, setError);
-    else result = createPage(pageData, setError);
+    if (pageData.id) result = updatePage(pageData, setError, publish);
+    else result = createPage(pageData, setError, publish);
 
     if (result && options.returnUrl) window.location.href = options.returnUrl;
   };
@@ -307,6 +309,7 @@ const PageEditor: React.FC<PageEditorProps> = ({
           >
             Save Page
           </button>
+          {options.canPublish && <PublishCheckbox checked={publish} onChange={setPublish} />}
           {options.cancelUrl && (
             <button
               type="button"

@@ -1,50 +1,74 @@
 import { Controller } from '@hotwired/stimulus';
 
 // Editing a page from the public site. Right-clicking shows a small menu with
-// "Edit": a picture opens the media library on it, a column opens it in the
-// page workspace, the space around a section opens that section, and anywhere
-// else (such as beside the buttons) opens the page. Editors open in a new
-// tab; coming back to this tab reloads it to show the drafts.
+// "Edit": a picture opens the media library on it, a column opens that
+// column, the space around a section opens that section, and anywhere else
+// (such as beside the buttons) opens the page. Each section's handle also has
+// ✎ Edit, and the bar has "Page and sections". The editor opens in an overlay
+// over the page (see "The editor overlay" below); it closes on Save or
+// Cancel, and after a save the page reloads, where it was, to show it.
 // Shift + right-click gives the browser's own menu.
 export default class extends Controller {
-  static values = { workspace: String, image: String, sections: String, duplicate: String };
+  static values = { editor: String, image: String, sections: String, duplicate: String, open: String };
 
   connect() {
     this.addSectionHandles();
-    this.showDuplicated();
+    this.showNote();
     this.close = this.close.bind(this);
-    this.returned = this.returned.bind(this);
+    this.finished = this.finished.bind(this);
     this.escape = event => { if (event.key === 'Escape') this.close(); };
     document.addEventListener('click', this.close);
     document.addEventListener('scroll', this.close, true);
     document.addEventListener('keydown', this.escape);
-    document.addEventListener('visibilitychange', this.returned);
+    window.addEventListener('message', this.finished);
+    // Opened from Review and publish on a section or column: its editor first.
+    if (this.openValue) {
+      const address = new URL(window.location.href);
+      address.searchParams.delete('edit_cell');
+      address.searchParams.delete('edit_section');
+      window.history.replaceState(window.history.state, '', address);
+      this.openEditor({ title: 'Editor', url: this.openValue });
+    }
   }
 
   disconnect() {
     document.removeEventListener('click', this.close);
     document.removeEventListener('scroll', this.close, true);
     document.removeEventListener('keydown', this.escape);
-    document.removeEventListener('visibilitychange', this.returned);
+    window.removeEventListener('message', this.finished);
     this.close();
+    this.overlay?.remove();
   }
 
   target(element, y) {
     const image = element.closest('img');
     if (image && element.closest('#contents')) {
-      return { label: 'Edit image', url: `${this.imageValue}?src=${encodeURIComponent(image.currentSrc || image.src)}`, outline: image };
+      return { label: 'Edit image', title: 'Media', url: `${this.imageValue}?src=${encodeURIComponent(image.currentSrc || image.src)}`, outline: image };
     }
     const section = element.closest('[data-section-id]');
-    const sectionChoice = section && { label: 'Edit section', url: `${this.workspaceValue}?section=${section.dataset.sectionId}`, outline: section };
+    const sectionChoice = section && this.sectionChoice(section);
     const cell = element.closest('[data-cell-id]');
     if (cell) {
       // Columns stretch to the height of their row, so the white space above
       // and below a row's content lies inside them: that space is the section.
-      if (section && this.outsideContent(section, y)) return sectionChoice;
-      return { label: 'Edit column', url: `${this.workspaceValue}?cell=${cell.dataset.cellId}`, outline: cell };
+      if (section && y !== null && this.outsideContent(section, y)) return sectionChoice;
+      return { label: 'Edit column', title: `Column in ${section?.dataset.sectionName || 'this section'}`, url: `${this.editorValue}?cell=${cell.dataset.cellId}`, outline: cell };
     }
     if (sectionChoice) return sectionChoice;
-    return { label: 'Edit page', url: this.workspaceValue, outline: null };
+    return this.pageChoice();
+  }
+
+  sectionChoice(section) {
+    return { label: 'Edit section', title: `Section ${section.dataset.sectionName || ''}`.trim(), url: `${this.editorValue}?section=${section.dataset.sectionId}`, outline: section };
+  }
+
+  pageChoice() {
+    return { label: 'Edit page', title: 'Page and sections', url: this.editorValue, outline: null };
+  }
+
+  editPage(event) {
+    event?.stopPropagation();
+    this.openEditor(this.pageChoice());
   }
 
   // Whether a point is above the first or below the last content of a row.
@@ -64,24 +88,45 @@ export default class extends Controller {
     // Links and form fields inside the page keep their own menu only with Shift.
     event.preventDefault();
     this.close();
-    const choice = this.target(event.target, event.clientY);
+    // The section's floating handle sits over the top of its first column:
+    // right-clicking it means the part of the page underneath.
+    let element = event.target;
+    if (element.closest?.('.page-edit-section-handle')) {
+      element = document.elementsFromPoint(event.clientX, event.clientY)
+        .find(each => !each.closest('.page-edit-section-handle')) || element;
+    }
+    const choice = this.target(element, event.clientY);
     const menu = document.createElement('div');
     menu.className = 'page-edit-menu';
     menu.setAttribute('role', 'menu');
-    const item = document.createElement('button');
-    item.type = 'button';
-    item.className = 'page-edit-menu-item';
-    item.setAttribute('role', 'menuitem');
-    item.textContent = choice.label;
-    item.addEventListener('click', clickEvent => {
-      clickEvent.stopPropagation();
-      this.opened = true;
-      window.open(choice.url, '_blank', 'noopener');
-      this.close();
+    // The part under the pointer first; on a column, its section as well
+    // (and the column when the pointer was in the space around it).
+    const section = element.closest?.('[data-section-id]');
+    const cell = element.closest?.('[data-cell-id]');
+    const choices = [ choice ];
+    if (cell && section) {
+      const cellChoice = this.target(cell, null);
+      const sectionChoice = this.sectionChoice(section);
+      [ cellChoice, sectionChoice ].forEach(other => {
+        if (!choices.some(existing => existing.url === other.url)) choices.push(other);
+      });
+    }
+    const items = choices.map(each => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'page-edit-menu-item';
+      item.setAttribute('role', 'menuitem');
+      item.textContent = each.label;
+      item.addEventListener('click', clickEvent => {
+        clickEvent.stopPropagation();
+        this.close();
+        this.openEditor(each);
+      });
+      menu.append(item);
+      return item;
     });
-    menu.append(item);
+    const item = items[0];
     // Duplicating: the section under the pointer, or its whole group.
-    const section = event.target.closest?.('[data-section-id]');
     if (section && this.duplicateValue) {
       const extra = [ { label: 'Duplicate section…', group: false } ];
       if (section.dataset.sectionGroup) extra.push({ label: `Duplicate group “${section.dataset.sectionGroup}”…`, group: true });
@@ -173,9 +218,11 @@ export default class extends Controller {
       const handle = document.createElement('div');
       handle.className = 'page-edit-section-handle';
       handle.innerHTML = `
+        <button type="button" data-edit="section" title="Edit this section" aria-label="Edit this section">✎ Edit</button>
         <span class="page-edit-drag" draggable="true" title="Drag to move this section${together}" aria-hidden="true">⠿ Move</span>
         <button type="button" data-move="up" title="Move this section up${together}" aria-label="Move this section up${together}">↑</button>
         <button type="button" data-move="down" title="Move this section down${together}" aria-label="Move this section down${together}">↓</button>`;
+      handle.querySelector('[data-edit="section"]').addEventListener('click', event => { event.stopPropagation(); this.openEditor(this.sectionChoice(block)); });
       handle.querySelector('[data-move="up"]').addEventListener('click', event => { event.stopPropagation(); this.step(id, -1); });
       handle.querySelector('[data-move="down"]').addEventListener('click', event => { event.stopPropagation(); this.step(id, 1); });
       const grip = handle.querySelector('.page-edit-drag');
@@ -355,7 +402,7 @@ export default class extends Controller {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || 'The section could not be duplicated.');
       try {
-        sessionStorage.setItem('page-editing-duplicated', JSON.stringify({ id: result.sections?.[0]?.id, message: result.message }));
+        sessionStorage.setItem('page-editing-note', JSON.stringify({ id: result.sections?.[0]?.id, message: result.message }));
       } catch (_storageError) {
         // Without storage the page still reloads with the copies.
       }
@@ -366,16 +413,18 @@ export default class extends Controller {
     }
   }
 
-  // After the reload: scroll to the first copy and say what was made.
-  showDuplicated() {
+  // After the reload: go back to where the page was, scroll to a copy just
+  // made, and say what happened.
+  showNote() {
     let note = null;
     try {
-      note = JSON.parse(sessionStorage.getItem('page-editing-duplicated') || 'null');
-      sessionStorage.removeItem('page-editing-duplicated');
+      note = JSON.parse(sessionStorage.getItem('page-editing-note') || 'null');
+      sessionStorage.removeItem('page-editing-note');
     } catch (_error) {
       note = null;
     }
     if (!note) return;
+    if (Number.isFinite(note.scroll) && note.path === window.location.pathname) window.scrollTo(0, note.scroll);
     const block = note.id && this.element.querySelector(`[data-section-id="${note.id}"]`);
     if (block) {
       block.scrollIntoView({ block: 'center' });
@@ -383,14 +432,80 @@ export default class extends Controller {
       setTimeout(() => block.classList.remove('page-edit-target'), 2500);
     }
     if (note.message) {
-      this.flash(`${note.message} Right-click it and choose Edit section to change the names.`);
+      this.flash(note.id ? `${note.message} Right-click it and choose Edit section to change the names.` : note.message);
       clearTimeout(this.flashTimer);
       this.flashTimer = setTimeout(() => document.querySelector('.page-edit-moving')?.remove(), 7000);
     }
   }
 
-  // Back from an editor tab: show what was saved there.
-  returned() {
-    if (document.visibilityState === 'visible' && this.opened) window.location.reload();
+  // Reloads the page (or goes to its new address), remembering where it was
+  // and what to say once it is back.
+  reloadWith(note, path = window.location.pathname + window.location.search) {
+    try {
+      sessionStorage.setItem('page-editing-note', JSON.stringify({ ...note, scroll: window.scrollY, path: window.location.pathname }));
+    } catch (_storageError) {
+      // Without storage the page still reloads with the change.
+    }
+    if (path === window.location.pathname + window.location.search) window.location.reload();
+    else window.location.href = path;
+  }
+
+  // The editor overlay ----------------------------------------------------------
+  // A window over the page (most of the screen, the page dimmed around it)
+  // holding the admin editor in a frame. The editor's Save and Cancel go to
+  // the editor's "done" page, which sends a message here: Save reloads the
+  // page to show the change, Cancel only closes. ✕ and Escape close it too,
+  // reloading if anything was saved inside it (the frame loaded more than once).
+
+  openEditor(choice) {
+    this.overlay?.remove();
+    const overlay = document.createElement('dialog');
+    overlay.className = 'page-editor-overlay';
+    overlay.setAttribute('aria-label', choice.title || 'Editor');
+    overlay.innerHTML = `
+      <div class="page-editor-overlay-header">
+        <h2 class="page-editor-overlay-title"></h2>
+        <button type="button" class="page-editor-overlay-close" aria-label="Close the editor and go back to the page" title="Close">✕</button>
+      </div>
+      <iframe class="page-editor-overlay-frame" title="Editor"></iframe>`;
+    overlay.querySelector('.page-editor-overlay-title').textContent = choice.title || 'Editor';
+    const frame = overlay.querySelector('iframe');
+    frame.title = choice.title || 'Editor';
+    // The address is set before the frame is on the page, so the only loads
+    // counted are the editor's own pages (not an empty frame first).
+    frame.src = choice.url;
+    this.frameLoads = 0;
+    frame.addEventListener('load', () => { this.frameLoads += 1; });
+    overlay.querySelector('.page-editor-overlay-close').addEventListener('click', () => this.closeEditor());
+    // Escape: close the same way as ✕ (the browser would close the dialog).
+    overlay.addEventListener('cancel', cancelEvent => { cancelEvent.preventDefault(); this.closeEditor(); });
+    document.body.append(overlay);
+    document.documentElement.classList.add('page-editor-open');
+    this.overlay = overlay;
+    this.frame = frame;
+    overlay.showModal();
+  }
+
+  closeEditor({ changed = this.frameLoads > 1 } = {}) {
+    this.overlay?.close();
+    this.overlay?.remove();
+    this.overlay = null;
+    this.frame = null;
+    document.documentElement.classList.remove('page-editor-open');
+    if (changed) this.reloadWith({});
+  }
+
+  // The editor's "done" page (app/views/admin/pages/editor_done.html.erb).
+  finished(event) {
+    if (!this.frame || event.source !== this.frame.contentWindow || event.origin !== window.location.origin) return;
+    const details = event.data || {};
+    if (details.type !== 'page-editor') return;
+    if (details.action === 'canceled') {
+      // Loads: the editor, then perhaps this done page; more means a save inside.
+      this.closeEditor({ changed: this.frameLoads > 2 });
+      return;
+    }
+    this.overlay?.close();
+    this.reloadWith({ message: details.message }, details.path || undefined);
   }
 }

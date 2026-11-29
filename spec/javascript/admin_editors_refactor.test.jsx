@@ -119,9 +119,26 @@ describe("editor draft ownership", () => {
       "/api/v1/cells/",
       expect.any(Function),
       "POST",
-      { cell: expect.objectContaining({ id: null }) },
+      { cell: expect.objectContaining({ id: null }), publish: false },
     );
     expect(cell.id).toBe(-1);
+  });
+  it("offers Publish beside Save only when publishing is allowed, and sends it with the save", () => {
+    const cell = { ...makeSection().cells[0], id: 7 };
+    const { unmount } = render(<CellEditor cell={cell} />);
+    expect(screen.queryByLabelText("Publish")).toBeNull();
+    unmount();
+    render(<CellEditor cell={cell} editorOptions={{ canPublish: true }} />);
+    const publish = screen.getByLabelText("Publish");
+    expect(publish.checked).toBe(false);
+    fireEvent.click(publish);
+    fireEvent.click(screen.getByText("Save Column"));
+    expect(sendRequest).toHaveBeenCalledWith(
+      "/api/v1/cells/7",
+      expect.any(Function),
+      "PATCH",
+      { cell: expect.objectContaining({ id: 7 }), publish: true },
+    );
   });
 });
 describe("immutable record helpers", () => {

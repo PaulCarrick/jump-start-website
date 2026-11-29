@@ -28,7 +28,8 @@ RSpec.describe 'Editing a page from the public site', type: :request do
     follow_redirect!
     document = Nokogiri::HTML(response.body)
     expect(document.at('.page-edit-bar').text.squish).to include('Editing… Save Changes', 'Cancel')
-    expect(document.at('[data-controller="page-editing"]')['data-page-editing-workspace-value']).to eq(admin_page_workspace_path(page_record))
+    expect(document.at('[data-controller="page-editing"]')['data-page-editing-editor-value']).to eq(admin_page_editor_path(page_record))
+    expect(document.at('.page-edit-bar').text.squish).to include('Page and sections')
     expect(document.at("[data-section-id='#{section.id}']")).to be_present
   end
 

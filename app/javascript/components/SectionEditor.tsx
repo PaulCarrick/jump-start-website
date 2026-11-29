@@ -1,4 +1,5 @@
 import EnabledSwitch from "./EnabledSwitch";
+import PublishCheckbox from "./PublishCheckbox";
 import DivRatioEditor from "./DivRatioEditor";
 // app/javascript/components/SectionEditor.tsx
 
@@ -31,6 +32,8 @@ interface Options {
   cancelUrl?: string | null;
   readOnlySectionName?: boolean;
   newSection?: boolean;
+  // Offer "Publish" beside Save (administrators who may publish).
+  canPublish?: boolean;
 }
 
 // Define props for SectionEditor
@@ -58,6 +61,7 @@ const SectionEditor: React.FC<SectionEditorProps> = ({
     );
   const [editingCell, setEditingCell] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [publish, setPublish] = useState<boolean>(false);
 
   // OnChange/OnBlur Callback
   const setValue = (newValue: any, attribute: string) => {
@@ -178,8 +182,8 @@ const SectionEditor: React.FC<SectionEditorProps> = ({
     }
 
     if (isPresent(sectionData?.id))
-      result = updateSection(sectionToSave, setError);
-    else result = createSection(sectionToSave, setError);
+      result = updateSection(sectionToSave, setError, publish);
+    else result = createSection(sectionToSave, setError, publish);
 
     if (result && options.returnUrl) window.location.href = options.returnUrl;
   };
@@ -285,8 +289,8 @@ const SectionEditor: React.FC<SectionEditorProps> = ({
             </div>
           </div>
 
-          <div className="row mb-2">
-            <div className="col-2">
+          <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <div>
               <button
                 type="button"
                 className="btn btn-primary"
@@ -294,8 +298,9 @@ const SectionEditor: React.FC<SectionEditorProps> = ({
               >
                 Save Section
               </button>
+              {options.canPublish && !onFinished && <span className="ms-2"><PublishCheckbox checked={publish} onChange={setPublish} /></span>}
             </div>
-            <div className="col-2">
+            <div>
               <button
                 type="button"
                 className="btn btn-secondary"

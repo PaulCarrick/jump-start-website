@@ -97,7 +97,7 @@ class Section < ApplicationRecord
     end
   end
 
-  # Renames a group and its sections together (from the page workspace or
+  # Renames a group and its sections together (from the section's editor or
   # after duplicating). +names+ maps section ids to their new names.
   def self.rename_group!(page_id:, group:, new_group:, names:)
     transaction do
@@ -222,7 +222,7 @@ class Section < ApplicationRecord
   private
 
   def duplicate_name_problem(name, new_names, whole_group, page_id)
-    return(whole_group ? "Please enter a name for the new group." : "Please enter a name for the copy.") if name.blank?
+    return (whole_group ? "Please enter a name for the new group." : "Please enter a name for the copy.") if name.blank?
     unless name.match?(/\A[\w\-. ]+\z/)
       return "The name can only use letters, numbers, spaces, dots, dashes and underscores."
     end

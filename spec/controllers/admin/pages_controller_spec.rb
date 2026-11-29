@@ -91,8 +91,8 @@ RSpec.describe Admin::PagesController, type: :controller do
       expect(added_section.section_order).to eq(section.section_order + 1)
       expect(response).to redirect_to(edit_admin_section_path(added_section,
         read_only_content_type: true, new_section: true,
-        return_url: edit_admin_page_path(page, section_name: added_section.section_name, return_url: admin_pages_path),
-        cancel_url: edit_admin_page_path(page, return_url: admin_pages_path, new_section: true), turbo: false))
+        return_url: admin_page_editor_done_path(page),
+        cancel_url: admin_page_editor_done_path(page), turbo: false))
     end
 
     it "uses distinct names for repeated additions" do
@@ -108,17 +108,19 @@ RSpec.describe Admin::PagesController, type: :controller do
       added_section = page.sections.order(:id).last
 
       expect {
-        get :edit, params: { id: page.id, canceled: "true",
-                            new_section: "true", section_id: added_section.id }
+        get :editor_done, params: { id: page.id, canceled: "true",
+                                   new_section: "true", section_id: added_section.id }
       }.to change { page.sections.count }.by(-1)
       expect(Section.exists?(section.id)).to be(true)
     end
   end
 
   describe "GET #edit" do
-    it "assigns the requested record" do
+    it "opens the page itself in editing mode" do
       get :edit, params: { id: page.id }
       expect(assigns(:_page)).to eq(page)
+      expect(response).to redirect_to(page_path(page.name, preview: "draft", editing: 1))
+      expect(session[:page_editing]["page_id"]).to eq(page.id)
     end
   end
 
@@ -133,11 +135,11 @@ RSpec.describe Admin::PagesController, type: :controller do
     end
 
     context "with invalid attributes" do
-      it "does not update the record and redirects to edit" do
+      it "does not update the record and returns to the page editor" do
         patch :update, params: { id: page.id, page: invalid_attributes }
         expect(page.name).to eq("Test Page")
         expect(flash[:error]).to be_present
-        expect(response).to redirect_to(action: :edit)
+        expect(response).to redirect_to(admin_page_editor_path(page.id))
       end
     end
   end

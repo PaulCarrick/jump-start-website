@@ -1,8 +1,7 @@
-# Short names for the page workspace's outline (docs/admin-redesign-plan.md,
-# stage 5).
-module AdminWorkspaceHelper
+# Short names for the page editor's outline and lists (the overlay on the page).
+module AdminPageEditorHelper
   # What a column shows, in a few words: its text, else its media.
-  def workspace_cell_label(cell)
+  def editor_cell_label(cell)
     text = strip_tags(cell.content.to_s.gsub(/<\/?(p|div|h[1-6]|li|br)[^>]*>/i, " ")).squish
     return truncate(text, length: 40) if text.present?
 

@@ -99,6 +99,7 @@
   </fieldset>
   <div class="mb-3">
     <%= form.submit "Save Menu Item", class: "btn #{read_only ? 'btn-secondary admin-navigation-readonly' : 'btn-primary'} me-3", disabled: read_only || !@application_user.admin?  %>
+    <%= render "shared/publish_checkbox" %>
     <%= link_to("Cancel", admin_return_url, class: "btn btn-secondary", target: "_self") %>
   </div>
 <% end %>

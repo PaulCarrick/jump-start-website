@@ -1,4 +1,5 @@
 import EnabledSwitch from "./EnabledSwitch";
+import PublishCheckbox from "./PublishCheckbox";
 // app/javascript/components/CellEditor.tsx
 
 import RenderCell from "./RenderCell";
@@ -39,8 +40,10 @@ interface EditorOptions {
   cancelUrl?: string | null;
   readOnlySectionName?: boolean;
   newCell?: boolean;
-  // The page workspace shows the same fields in tabs inside its side panel.
+  // The page editor (the overlay on the page) shows the fields in tabs.
   tabbed?: boolean;
+  // Offer "Publish" beside Save (administrators who may publish).
+  canPublish?: boolean;
 }
 
 const CELL_EDITOR_TABS = [
@@ -78,6 +81,7 @@ const CellEditor: React.FC<CellEditorProps> = ({
   // The section the column is in now; choosing another one moves the column.
   const [startingSectionId] = useState<number | null>(() => cell?.section_id ?? null);
   const [error, setError] = useState<string | null>(null);
+  const [publish, setPublish] = useState<boolean>(false);
   // An image column opens on its picture; anything else on its text.
   const [activeTab, setActiveTab] = useState<CellEditorTab>(() =>
     cellData?.image && !cellData?.content ? "image" : "content",
@@ -154,8 +158,8 @@ const CellEditor: React.FC<CellEditorProps> = ({
       return;
     }
 
-    if (cellData.id && cellData.id > 0) result = updateCell(cellData, setError);
-    else result = createCell(cellData, setError);
+    if (cellData.id && cellData.id > 0) result = updateCell(cellData, setError, publish);
+    else result = createCell(cellData, setError, publish);
 
     if (result && editorOptions.returnUrl)
       window.location.href = editorOptions.returnUrl;
@@ -228,6 +232,7 @@ const CellEditor: React.FC<CellEditorProps> = ({
         >
           Save Column
         </button>
+        {editorOptions.canPublish && !onFinished && <PublishCheckbox checked={publish} onChange={setPublish} />}
         <button
           type="button"
           className="btn btn-secondary"

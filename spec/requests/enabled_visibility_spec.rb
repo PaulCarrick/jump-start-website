@@ -35,6 +35,10 @@ RSpec.describe 'Enabled content visibility', type: :request do
     expect(response).to have_http_status(:not_found)
     sign_in create(:user, access: 'super')
     get edit_admin_page_path(record)
+    expect(response).to redirect_to(page_path(record.name, preview: 'draft', editing: 1))
+    follow_redirect!
+    expect(response).to have_http_status(:ok)
+    get admin_page_editor_path(record)
     expect(response).to have_http_status(:ok)
   end
 end

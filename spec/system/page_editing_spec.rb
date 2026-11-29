@@ -19,30 +19,27 @@ RSpec.describe 'Editing a page from the public site', type: :system do
     login_as(admin_user)
   end
 
-  # The editor opens in a new tab; record where instead.
-  def capture_opened_tabs
-    page.execute_script("window.openedTabs = []; window.open = (url) => { window.openedTabs.push(url); return null; };")
-  end
-
+  # The editor opens in an overlay over the page; answer where its frame goes.
   def right_click_and_edit(element, label)
-    element.right_click
-    expect(page).to have_css('.page-edit-menu-item', text: label)
-    find('.page-edit-menu-item', text: label).click
-    page.evaluate_script('window.openedTabs[window.openedTabs.length - 1]')
+    right_click_and_choose(element, label)
+    expect(page).to have_css('dialog.page-editor-overlay[open] iframe')
+    source = find('dialog.page-editor-overlay iframe')[:src]
+    find('.page-editor-overlay-close').click
+    expect(page).to have_no_css('dialog.page-editor-overlay')
+    URI.parse(source).request_uri
   end
 
-  it 'turns Edit Page into Save Changes and Cancel, and offers Edit on right-click' do
+  it 'turns Edit Page into Save Changes and Cancel, and opens the editors over the page on right-click' do
     visit page_path('garden')
     click_button 'Edit Page'
     expect(page).to have_button(text: /Editing…\s+Save Changes/)
     expect(page).to have_button('Cancel')
     expect(page).to have_content('Roses in bloom')
-    capture_opened_tabs
 
     expect(right_click_and_edit(find('#contents img', match: :first), 'Edit image')).to include('/admin/image_files/locate?src=')
     expect(right_click_and_edit(find('p', text: 'Roses in bloom'), 'Edit column'))
-      .to eq(admin_page_workspace_path(page_record, cell: text_column.id))
-    expect(right_click_and_edit(find('.page-edit-hint', match: :first), 'Edit page')).to eq(admin_page_workspace_path(page_record))
+      .to eq(admin_page_editor_path(page_record, cell: text_column.id))
+    expect(right_click_and_edit(find('.page-edit-hint', match: :first), 'Edit page')).to eq(admin_page_editor_path(page_record))
   end
 
   it 'moves a section down with its handle and back up on Cancel' do

@@ -11,6 +11,7 @@
       defaultCellName:       @default_cell_name,
       returnUrl:             admin_return_url,
       cancelUrl:             admin_return_url,
+      canPublish:            admin_can_publish?,
     }
   %>
   <%= react_component("PageEditor", { page: controller.get_item, options: options }) %>

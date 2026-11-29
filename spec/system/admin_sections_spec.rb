@@ -51,9 +51,9 @@ RSpec.describe "Admin Sections", type: :system do
       expect(page).to have_button("Save Section")
     end
 
-    it "opens Add Section from the owning page" do
-      visit edit_admin_page_path(page_record)
-      click_link 'Add Section'
+    it "opens Add Section from the owning page's editor" do
+      visit admin_page_editor_path(page_record)
+      click_link '+ Add section'
       expect(page).to have_current_path(%r{/admin/sections/\d+/edit}, ignore_query: true)
       expect(page).to have_select('cellTemplates')
     end
@@ -87,7 +87,7 @@ RSpec.describe "Admin Sections", type: :system do
       click_button 'Generate Columns'
       expect(page).to have_button('Save Section', disabled: false)
       click_button 'Save Section'
-      expect(page).to have_current_path(edit_admin_page_path(page_record), ignore_query: true)
+      expect(page).to have_current_path(page_path(page_record.name), ignore_query: true)
       expect(page).to have_content('New section column content')
       saved = page_record.sections.order(:id).last
       expect(saved.id).not_to eq(section.id)

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<%# app/views/admin/pages/editor_done.html.erb
+    Where the page editor in the overlay goes when it is finished. It tells the
+    page under the overlay (page_editing_controller.js) to close it: after a
+    save it reloads to show the change, after Cancel it only closes. Opened
+    on its own (not in the overlay), it goes to the page in editing mode. %>
+<%
+  page_record = controller.get_item
+  message = [ flash[:notice], flash[:alert], flash[:error] ].compact_blank.join(" ")
+  details = {
+    type:    "page-editor",
+    action:  params[:canceled].present? ? "canceled" : "saved",
+    message: message,
+    alert:   flash[:alert].presence || flash[:error].presence,
+    path:    page_path(page_record.name, preview: "draft", editing: 1)
+  }
+%>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Back to the page</title>
+</head>
+<body>
+  <p><%= message.presence || "Done." %></p>
+  <p><a href="<%= details[:path] %>" target="_top">Back to the page</a></p>
+  <script>
+    (function () {
+      var details = <%= json_escape(details.to_json).html_safe %>;
+      if (window.parent !== window) {
+        window.parent.postMessage(details, window.location.origin);
+      } else {
+        try {
+          sessionStorage.setItem("page-editing-note", JSON.stringify({ message: details.message }));
+        } catch (_error) {
+          // Without storage the page still opens, without the message.
+        }
+        window.location.replace(details.path);
+      }
+    })();
+  </script>
+</body>
+</html>

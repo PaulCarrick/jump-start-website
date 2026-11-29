@@ -20,6 +20,8 @@ export type PageOptions = {
   defaultCellName?: string | null;
   returnUrl?: string | null;
   cancelUrl?: string | null;
+  // Offer "Publish" beside Save (administrators who may publish).
+  canPublish?: boolean;
   [key: string]: any;
 }
 

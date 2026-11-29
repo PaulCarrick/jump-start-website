@@ -101,18 +101,14 @@ If you intend to add another independently routed website to an existing install
 
 ## Edit the home page
 
-1. Open **Pages** and click the starter home page's title. It opens in the page workspace: the outline on the left, the preview in the middle and the panel on the right.
-
-    ![The page workspace: outline, preview and panel](../public/admin-help/workspace.webp)
-2. Choose **Page settings**, change the title to **Welcome to Willow Studio**, and save. Keep its Page Name, since that is the home page's address.
-
-    ![Page settings: change the Title and choose Save Page](../public/admin-help/page-settings.webp)
-3. Click the welcome section in the preview, or choose **+ Add section** under the outline and pick the **Text Only** layout for an introduction.
-4. In the outline, click the text column. In the panel's **Content** tab enter: "Welcome to Willow Studio. We create thoughtful spaces for everyday living." Use the toolbar for headings, paragraphs and emphasis; you do not need to write HTML.
+1. Open **Pages** and click the starter home page's title. The home page itself opens, ready to edit, with the editing bar at the bottom. Each editor opens over the page and closes when you save or cancel.
+2. Choose **✎ Page and sections** in the bar, change the title to **Welcome to Willow Studio**, and choose **Save Page**. Keep its Page Name, since that is the home page's address.
+3. Right-click the welcome text and choose **Edit column**, or choose **✎ Page and sections**, then **+ Add section**, and pick the **Text Only** layout for an introduction.
+4. In the column's **Content** tab enter: "Welcome to Willow Studio. We create thoughtful spaces for everyday living." Use the toolbar for headings, paragraphs and emphasis; you do not need to write HTML.
 
     ![A text column open on the Content tab](../public/admin-help/column-content.webp)
-5. Choose **Save Column**. The preview shows the change. Use **↑** and **↓** in the outline to put the section where you want it.
-6. Changes remain drafts until published; the public site still shows the previous version.
+5. Choose **Save Column**. The editor closes and the page shows the change. Point at a section and use its **↑** and **↓** to put it where you want it.
+6. Changes remain drafts until published; the public site still shows the previous version. (Tick **Publish** beside a **Save** button to publish that change at once.)
 
 ## Add your first image
 
@@ -121,8 +117,8 @@ If you intend to add another independently routed website to an existing install
     ![Media: drop files on the upload area, then choose Upload](../public/admin-help/media-library.webp)
 
     ![Click a thumbnail to see its details and edit its caption](../public/admin-help/media-details.webp)
-2. Return to the home page's workspace. Add a section with an image and text layout, or click an existing image column.
-3. In the panel's **Image** tab, choose the uploaded image in **Picture, slide show or video** (or use **New Image** to upload one without leaving the page). The same list offers slide shows of image groups and videos. In the **Content** tab enter accompanying text such as "Explore our recent projects." Choose **Save Column** and check the image's fit in the preview.
+2. Return to the home page (Pages, then its title). Add a section with an image and text layout, or right-click an existing image column and choose **Edit column**.
+3. In the column's **Media** tab, choose the uploaded image in **Picture, slide show or video** (or use **New Image** to upload one without leaving the page). The same list offers slide shows of image groups and videos. In the **Content** tab enter accompanying text such as "Explore our recent projects." Choose **Save Column** and check the image's fit on the page.
 
     ![The Image tab: choose the uploaded picture](../public/admin-help/column-image.webp)
 4. Choose **Publish**, check the home page's group and publish it, then open the home page to check the result. Back in **Media**, the image's details now list the home page under **Used on**.
@@ -133,16 +129,14 @@ If you intend to add another independently routed website to an existing install
 2. Enter Page Title **About Willow Studio**, a unique Page Name such as `about`, and a unique Section such as `about-willow`. Set Access for public viewing and ensure the page is enabled. Save it.
 
     ![New page: Page Title, Page Name, Section Group and Access](../public/admin-help/new-page.webp)
-3. Open the new page from the Pages list and choose **+ Add section**.
-
-    ![+ Add section under the outline](../public/admin-help/add-section-button.webp)
-4. Choose a text and image layout, fill in what it asks for, choose **Generate Columns**, name the section **Our story**, and choose **Save Section**. You return to the workspace.
+3. Open the new page from the Pages list, choose **✎ Page and sections**, then **+ Add section**.
+4. Choose a text and image layout, fill in what it asks for, choose **Generate Columns**, name the section **Our story**, and choose **Save Section**. The editor closes and the page shows the new section.
 
     ![Choose a layout in Templates and fill in its text](../public/admin-help/template-filled.webp)
 
     ![After Generate Columns: check the columns, then Save Section](../public/admin-help/columns-generated.webp)
-5. Click the text column and add a heading and two short paragraphs explaining who you are, what you offer, and whom you help. Save the column.
-6. Click the image column and select an image in the **Image** tab. Save the column.
+5. Right-click the text column, choose **Edit column**, and add a heading and two short paragraphs explaining who you are, what you offer, and whom you help. Save the column.
+6. Right-click the image column, choose **Edit column**, and select an image in the **Media** tab. Save the column.
 7. Add another Text Only section called **What we do** if you want more content. Use a list for your services.
 
 ## Add the page to navigation
@@ -182,7 +176,7 @@ You can also change a page while viewing it on the site.
 ## If something does not appear
 
 - **A new page is missing:** check Enabled, access, its navigation link on the Menus screen, and whether its group was published.
-- **Text changes disappeared after closing an editor:** choose **Save Column** before selecting something else in the workspace.
+- **Text changes disappeared after closing an editor:** choose **Save Column** before closing the editor; **Cancel** and **✕** do not save.
 - **An uploaded image is not shown:** select it in the column's Image tab, save the column, and publish. Uploading alone does not place an image on a page; the image's **Used on** list in Media shows where it is used.
 - **The site stops matching the local address:** check Site URL and routing settings. Use the same address the setup is configured to serve.
 - **Containers do not start:** run `docker compose ps` and `docker compose logs rails db`; keep the private configuration and volumes intact while investigating.

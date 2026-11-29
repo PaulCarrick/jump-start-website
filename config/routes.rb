@@ -60,8 +60,8 @@ Rails.application.routes.draw do
     get "/page/new_cell/:id", to: "sections#add_cell_to_section", as: "add_cell_to_existing_section"
     get "/page/new_cell", to: "sections#add_cell_to_section", as: "add_cell_to_new_section"
     resources :pages, except: [ :destroy ]
-    post "/pages/:id/renumber_sections", to: "pages#renumber_sections", as: "renumber_page_sections"
-    get "/pages/:id/workspace", to: "pages#workspace", as: "page_workspace"
+    get "/pages/:id/editor", to: "pages#editor", as: "page_editor"
+    get "/pages/:id/editor/done", to: "pages#editor_done", as: "page_editor_done"
     patch "/pages/:id/order", to: "pages#reorder", as: "page_order"
     post "/pages/:id/sections/:section_id/columns", to: "pages#add_column", as: "page_section_columns"
     delete "/pages/:id", to: "pages#destroy", as: "delete_page"

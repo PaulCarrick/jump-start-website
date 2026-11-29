@@ -1,6 +1,6 @@
 require "rails_helper"
 
-# Duplicating a section, or its whole group, from the page workspace or the
+# Duplicating a section, or its whole group, from the section editor or the
 # page's own editing mode. Copies go at the end of the page; a group's copies
 # are named "<new group>-<old name>".
 RSpec.describe "Section duplication", type: :model do

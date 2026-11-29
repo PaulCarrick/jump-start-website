@@ -546,10 +546,11 @@ body .btn.admin-navigation-readonly:disabled {
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
   font-size: 13px;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 0.15s;
 }
 .page-editing-section:hover > .page-edit-section-handle,
-.page-edit-section-handle:focus-within { opacity: 1; }
+.page-edit-section-handle:focus-within { opacity: 1; pointer-events: auto; }
 .page-edit-section-handle .page-edit-drag { cursor: grab; padding: 2px 8px; color: #1d2433; user-select: none; }
 .page-edit-section-handle button { border: 0; background: transparent; padding: 2px 8px; border-radius: 6px; color: #1d2433; }
 .page-edit-section-handle button:hover, .page-edit-section-handle button:focus { background: #eef4ff; outline: none; }
@@ -655,3 +656,53 @@ body:has(footer.footer-bg) > :has(> footer.footer-bg) {
 body:has(footer.footer-bg) > :has(> footer.footer-bg) > footer.footer-bg {
   flex: 1 0 auto;
 }
+
+/* The page editor overlay (page_editing_controller.js): a window over the
+   page, at least 80% of the screen (92% of each side), the page dimmed
+   around it. The editor itself is in the frame. */
+.page-editor-overlay {
+  width: 92vw;
+  height: 92vh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+  background: #fff;
+}
+.page-editor-overlay[open] { display: flex; flex-direction: column; }
+.page-editor-overlay::backdrop { background: rgba(15, 20, 30, 0.55); }
+.page-editor-overlay-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 10px 16px;
+  border-bottom: 1px solid #dde3ec;
+  background: #f7f9fc;
+}
+.page-editor-overlay-title { margin: 0; font-size: 1.05rem; font-weight: 600; }
+.page-editor-overlay-close {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid #c9d2df;
+  border-radius: 50%;
+  background: #fff;
+  color: #1d2433;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.page-editor-overlay-close:hover, .page-editor-overlay-close:focus-visible { border-color: #1f5fd6; color: #1f5fd6; }
+.page-editor-overlay-frame { flex: 1; width: 100%; border: 0; background: #fff; }
+html.page-editor-open { overflow: hidden; }
+@media (max-width: 575.98px) {
+  .page-editor-overlay { width: 100vw; height: 100vh; border-radius: 0; }
+}
+
+/* "Publish" beside an editor's Save. */
+.publish-on-save { margin: 0 0 0 4px; vertical-align: middle; }
+.publish-on-save .form-check-label { font-weight: 500; }

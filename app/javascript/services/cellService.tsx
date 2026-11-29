@@ -103,21 +103,23 @@ export function newCell(params: Partial<Cell> = {}): Cell {
 export function createCell(
   cell: Cell,
   setError: SetErrorCallback | null = null,
+  publish: boolean = false,
 ): Cell | null {
   const cellToSave = { ...cell, id: cell.id && cell.id < 0 ? null : cell.id };
-  return sendRequest("/api/v1/cells/", setError, "POST", { cell: cellToSave });
+  return sendRequest("/api/v1/cells/", setError, "POST", { cell: cellToSave, publish });
 }
 
 export function updateCell(
   cell: Cell,
   setError: SetErrorCallback | null = null,
+  publish: boolean = false,
 ): Cell | null {
   if (!cell.id || cell.id < 0) {
     console.error("Error: Column ID is required for updating.");
     return null;
   }
 
-  return sendRequest(`/api/v1/cells/${cell.id}`, setError, "PATCH", { cell });
+  return sendRequest(`/api/v1/cells/${cell.id}`, setError, "PATCH", { cell, publish });
 }
 
 export function deleteCell(

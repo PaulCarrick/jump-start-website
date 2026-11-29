@@ -1,6 +1,6 @@
-<%# The workspace panel for one column: the column editor, in tabs. %>
-<div class="workspace-panel-heading">
-  <%= link_to("← #{section.section_name}", workspace.call(section: section.id), class: "workspace-back", target: "_self") %>
+<%# The page editor for one column: the column editor, in tabs. %>
+<div class="page-editor-panel-heading">
+  <%= link_to("← #{section.section_name}", admin_page_editor_path(page_record, section: section.id), class: "page-editor-back", target: "_self") %>
   <h2 class="admin-panel-title">Column <%= cell.cell_order %>: <%= cell.cell_name %></h2>
   <p class="form-text"><%= admin_status_badge(cell) %></p>
 </div>
@@ -12,10 +12,11 @@
         availableImages:       @images,
         availableImageGroups:  @groups,
         availableVideos:       @videos,
-        returnUrl:             workspace.call(cell: cell.id),
-        cancelUrl:             workspace.call(section: section.id),
+        returnUrl:             admin_page_editor_done_path(page_record),
+        cancelUrl:             admin_page_editor_done_path(page_record, canceled: 1),
         readOnlySectionName:   true,
-        tabbed:                true
+        tabbed:                true,
+        canPublish:            admin_can_publish?
       }
     }) %>
 
@@ -23,7 +24,7 @@
   <div class="admin-panel-danger">
     <%= button_to("Delete this column", admin_delete_cell_path(cell),
                   method:  :delete,
-                  params:  { return_url: workspace.call(section: section.id) },
+                  params:  { return_url: admin_page_editor_done_path(page_record) },
                   class:   "btn btn-outline-danger btn-sm",
                   form:    { data: { turbo: false } },
                   onclick: "return confirm('Delete this column?');") %>
