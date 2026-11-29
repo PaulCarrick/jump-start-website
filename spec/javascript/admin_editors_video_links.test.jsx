@@ -52,6 +52,18 @@ describe("VideoImage tags in text", () => {
     expect(html).toBe("<p>Do You Know Him</p><p>Gone song</p>");
   });
 
+  it("reads a tag whose name was saved with styling inside the quotes", () => {
+    const html = handleVideoImageTag(
+      '<p>VideoImage:"<span style="color: rgb(29, 36, 51);">Fear to Faith - Video</span>"</p>' +
+      '<p>VideoImage:&quot;<span style="color: rgb(29, 36, 51);">Gone</span>&quot;</p>'
+    );
+    const links = linksIn(html);
+
+    expect(html).not.toContain("color:");
+    expect(links.map(link => link.textContent)).toEqual(["Fear to Faith"]);
+    expect(html).toContain("<p>Gone</p>");
+  });
+
   it("leaves text without tags as it is", () => {
     expect(handleVideoImageTag("<p>No videos here</p>")).toBe("<p>No videos here</p>");
     expect(handleVideoImageTag(null)).toBe(null);

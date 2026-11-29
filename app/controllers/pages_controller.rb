@@ -6,8 +6,10 @@ include HtmlSanitizer
 
 class PagesController < ApplicationController
   # The video tag written in text: VideoImage:"name". The rich-text editor
-  # saves quote marks in text as &quot;, so either form is accepted.
-  VIDEO_IMAGE_PATTERN = /VideoImage:\s*(?:"|&quot;)\s*(.+?)\s*(?:"|&quot;)/
+  # saves quote marks in text as &quot;, so either form is accepted. Styling
+  # inside the quotes (a pasted <span style="...">) is read as whole tags, so
+  # the quote marks in its attributes do not end the name.
+  VIDEO_IMAGE_PATTERN = /VideoImage:\s*(?:"|&quot;)\s*((?:<[^>]*>|[^<])+?)\s*(?:"|&quot;)/
   def show
     load_page
   end
@@ -173,7 +175,7 @@ class PagesController < ApplicationController
     @contents.each do |content|
       next unless content.description =~ VIDEO_IMAGE_PATTERN
 
-      replace_video_image_tag(content, Regexp.last_match(1))
+      replace_video_image_tag(content, view_context.strip_tags(Regexp.last_match(1)).strip)
     end
   end
 

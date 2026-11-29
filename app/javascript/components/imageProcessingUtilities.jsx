@@ -5,8 +5,10 @@ import {isPresent} from "./utilities";
 
 // The video tag written in text: VideoImage:"name", or VideoImage:"name|link text"
 // to choose the link's words. The rich-text editor saves quote marks in text as
-// &quot;, so either form is accepted.
-export const VIDEO_IMAGE_PATTERN = /VideoImage:\s*(?:"|&quot;)\s*(.+?)\s*(?:"|&quot;)/;
+// &quot;, so either form is accepted. Styling inside the quotes (a pasted
+// <span style="...">) is read as whole tags, so the quote marks in its
+// attributes do not end the name; videoLink drops the tags.
+export const VIDEO_IMAGE_PATTERN = /VideoImage:\s*(?:"|&quot;)\s*((?:<[^>]*>|[^<])+?)\s*(?:"|&quot;)/;
 const ALL_VIDEO_IMAGE_TAGS = new RegExp(VIDEO_IMAGE_PATTERN.source, "g");
 
 export function handleImageGroup(group, formatting) {
