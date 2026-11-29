@@ -33,7 +33,6 @@ export function newPage(params: Partial<Page> = {}): Page {
   return {
     enabled:     params.enabled ?? true,
     name:        params.name,
-    section:     params.section,
     title:       params.title,
     access:      params.access || null,
     menu_item:   params.menu_item || null,
@@ -148,7 +147,6 @@ export function deletePage(id: number, setError: SetErrorCallback | null = null)
 export function genericPage(
     pageName: string,
     sections: Section[]           = [],
-    sectionName: string | null    = null,
     title: string | null          = null,
     access: string | null         = null,
     menuItem: MenuItem | null     = null,
@@ -158,7 +156,6 @@ export function genericPage(
     name:        pageName,
     sections:    sections,
     access:      access,
-    section:     sectionName ? sectionName : pageName,
     title:       title ?
                  title
                        :
@@ -188,7 +185,7 @@ export function generatePage(
                                                imageType,
                                                1,
                                                extraText);
-  const results: Page       = genericPage(pageName, sections, sectionName, title, access);
+  const results: Page       = genericPage(pageName, sections, title, access);
 
   return results;
 }

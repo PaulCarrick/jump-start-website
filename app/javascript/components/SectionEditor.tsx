@@ -13,7 +13,7 @@ import {
   hasCells,
   updateSection,
 } from "../services/sectionService";
-import { Cell, Section } from "../types/dataTypes";
+import { Cell, Section, SectionChoice } from "../types/dataTypes";
 import { renderSectionOrder, renderSectionName } from "./renderUtilities";
 import { useEditorDraft } from "../hooks/useEditorDraft";
 import { isPresent } from "./utilities";
@@ -24,7 +24,7 @@ interface Options {
   availableImages?: string[];
   availableImageGroups?: string[];
   availableVideos?: string[];
-  availableSectionNames?: string[];
+  availableSections?: SectionChoice[];
   defaultSectionName?: string | null;
   defaultCellName?: string | null;
   returnUrl?: string | null;
@@ -166,6 +166,7 @@ const SectionEditor: React.FC<SectionEditorProps> = ({
       cells: sectionData.cells.map((cell) => ({
         ...cell,
         id: cell.id && cell.id < 0 ? null : cell.id,
+        // Shown in the preview only; the server links the column by section_id.
         section_name: sectionData.section_name,
         section_id: cell.section_id || sectionData.id,
       })),
@@ -239,12 +240,7 @@ const SectionEditor: React.FC<SectionEditorProps> = ({
             </div>
           )}
           <EnabledSwitch enabled={sectionData?.enabled} onChange={enabled => setSectionData(previous => previous ? { ...previous, enabled } : previous)} />
-        {renderSectionName(
-            sectionData?.section_name,
-            options.availableSectionNames,
-            setValue,
-            options.readOnlySectionName,
-          )}
+        {renderSectionName(sectionData?.section_name, null, setValue, false)}
             <div className="row mb-2">
               <label htmlFor="sectionGroup" className="col-2 d-flex align-items-center">Section group:</label>
               <div className="col-5">

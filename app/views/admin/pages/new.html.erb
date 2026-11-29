@@ -2,11 +2,10 @@
 <%= render layout: "layouts/admin_page" do %>
   <%
     options = {
-      availableSectionNames: @sections,
+      availableSections:     [],
       availableImages:       @images,
       availableImageGroups:  @groups,
       availableVideos:       @videos,
-      availableContentTypes: @content_types,
       defaultPageName:       @default_page_name,
       defaultSectionName:    @default_section_name,
       defaultCellName:       @default_cell_name,

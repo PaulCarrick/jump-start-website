@@ -23,10 +23,10 @@ module Api
       end
 
       def show
-        if params[:id].kind_of?(String)
-          results = Page.by_page_name(params[:id]).first
+        results = if params[:id].to_s.match?(/\A\d+\z/)
+                    Page.by_id(params[:id]).first
         else
-          results = Page.by_id(params[:id]).first
+                    Page.by_page_name(params[:id]).first
         end
 
         if results.present?
@@ -97,7 +97,6 @@ module Api
         params.require(:page).permit(:enabled,
           :id,
           :name,
-          :section,
           :title,
           :access,
           menu_item_attributes:   [ :enabled,
@@ -125,7 +124,6 @@ module Api
                                   ],
           sections_attributes:    [ :enabled,
                                     :id,
-                                    :content_type,
                                     :section_name,
                                     :section_group,
                                     :section_order,
@@ -142,7 +140,6 @@ module Api
                                       formatting:       {},
                                       cells_attributes: [ :enabled,
                                                           :id,
-                                                          :section_name,
                                                           :cell_name,
                                                           :cell_type,
                                                           :cell_order,

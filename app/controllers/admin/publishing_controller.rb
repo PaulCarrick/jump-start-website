@@ -78,7 +78,7 @@ class Admin::PublishingController < ApplicationController
     'index_image_files_on_name_period' => 'Two files in the media library would have the same name. Rename one of them, then publish again. Your drafts are still available.',
     'index_pages_on_name_period' => 'Two pages would have the same name. Rename one of them, then publish again. Your drafts are still available.',
     'index_sections_on_section_name_period' => 'Two sections would have the same name. Rename one of them, then publish again. Your drafts are still available.',
-    'index_cells_on_cell_name_and_section_name_period' => 'Two columns in one section would have the same name. Rename one of them, then publish again. Your drafts are still available.'
+    'index_cells_on_cell_name_and_section_id_period' => 'Two columns in one section would have the same name. Rename one of them, then publish again. Your drafts are still available.'
   }.freeze
 
   private

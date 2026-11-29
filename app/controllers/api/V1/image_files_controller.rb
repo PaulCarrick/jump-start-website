@@ -34,7 +34,6 @@ module Api
 
       def create
         begin
-          debugger
           image = ImageFile.new(image_params)
 
           if params[:image_file][:image].present?

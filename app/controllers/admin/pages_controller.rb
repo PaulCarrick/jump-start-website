@@ -64,7 +64,7 @@ class Admin::PagesController < Admin::AbstractAdminController
                           @sections.find { |section| section.id == params[:section].to_i }
     end
     @selected_cell.formatting = {} if @selected_cell && @selected_cell.formatting.blank?
-    @section_names = @sections.map(&:section_name).compact.uniq
+    @section_choices = @sections.map { |section| { id: section.id, name: section.section_name } }
   rescue StandardError => e
     handle_error(:index, e)
   end
@@ -120,8 +120,7 @@ class Admin::PagesController < Admin::AbstractAdminController
       return
     end
 
-    cell = section.cells.create!(section_name: section.section_name,
-                                 cell_name:    Cell.generate_unique_name,
+    cell = section.cells.create!(cell_name:    Cell.generate_unique_name,
                                  cell_type:    "text",
                                  cell_order:   section.cells.maximum(:cell_order).to_i + 1,
                                  content:      "",
@@ -167,21 +166,11 @@ class Admin::PagesController < Admin::AbstractAdminController
       return
     end
 
-    unless page.section.present?
-      @error_message = "You cannot add a section until Section is set."
-      flash[:error]  = @error_message
-
-      redirect_to action: new, turbo: false
-
-      return
-    end
-
     section_order           = page.sections.maximum(:section_order).to_i + 1
     section_order           = 1 unless section_order.present?
     # No description: the section editor has no field for it, and site search
     # would show placeholder text. Search uses the section's column text instead.
-    section                 = page.sections.create!(content_type: page.section,
-                                                    section_name: Section.generate_unique_name,
+    section                 = page.sections.create!(section_name: Section.generate_unique_name,
                                                     section_order: section_order)
     @new_section            = true
     @read_only_content_type = true
@@ -231,7 +220,6 @@ class Admin::PagesController < Admin::AbstractAdminController
       @sections = Section.names
     end
 
-    @content_types        = Section.content_types
     @images               = ImageFile.images
     @groups               = ImageFile.groups
     @videos               = ImageFile.videos

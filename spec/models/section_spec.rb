@@ -51,28 +51,35 @@ RSpec.describe Section, type: :model do
   end
 
   describe "scopes" do
-    let!(:section_1) { create(:section, content_type: "type1", section_name: "section1", description: "Section 1", section_order: 1) }
-    let!(:section_2) { create(:section, content_type: "type1", section_name: "section2", description: "Section 2", section_order: 2) }
-    let!(:section_3) { create(:section, content_type: "type2", section_name: "section3", description: "Section 3", section_order: 3) }
+    let(:page_record) { create(:page) }
+    let!(:section_2) { create(:section, page: page_record, section_name: "section2", description: "Section 2", section_order: 2) }
+    let!(:section_1) { create(:section, page: page_record, section_name: "section1", description: "Section 1", section_order: 1) }
+    let!(:section_3) { create(:section, section_name: "section3", description: "Section 3", section_order: 3) }
 
-    describe ".by_content_type" do
-      it "returns sections by content type ordered by section_order" do
-        result = Section.by_content_type("type1")
+    describe ".for_page" do
+      it "returns the page's sections by id, ordered by section_order" do
+        result = Section.for_page(page_record.id)
         expect(result).to eq([ section_1, section_2 ])
         expect(result).not_to include(section_3)
+      end
+    end
+
+    describe ".choices" do
+      it "lists every section by name with its id" do
+        expect(Section.choices).to include({ id: section_1.id, name: "section1" })
       end
     end
   end
 
   describe ".ransackable_attributes" do
     it "returns ransackable attributes" do
-      expect(Section.ransackable_attributes).to eq([ "content_type", "section_name", "image", "link", "description" ])
+      expect(Section.ransackable_attributes).to eq([ "section_name", "section_group", "image", "link", "description" ])
     end
   end
 
   describe ".ransackable_associations" do
-    it "returns an empty array" do
-      expect(Section.ransackable_associations).to eq([])
+    it "allows searching by page" do
+      expect(Section.ransackable_associations).to eq([ "page" ])
     end
   end
 end

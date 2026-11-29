@@ -104,7 +104,7 @@ If you intend to add another independently routed website to an existing install
 1. Open **Pages** and click the starter home page's title. It opens in the page workspace: the outline on the left, the preview in the middle and the panel on the right.
 
     ![The page workspace: outline, preview and panel](../public/admin-help/workspace.webp)
-2. Choose **Page settings**, change the title to **Welcome to Willow Studio**, and save. Keep its Page Name and Section field so the home address continues to find its content.
+2. Choose **Page settings**, change the title to **Welcome to Willow Studio**, and save. Keep its Page Name, since that is the home page's address.
 
     ![Page settings: change the Title and choose Save Page](../public/admin-help/page-settings.webp)
 3. Click the welcome section in the preview, or choose **+ Add section** under the outline and pick the **Text Only** layout for an introduction.

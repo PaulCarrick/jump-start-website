@@ -87,7 +87,7 @@ RSpec.describe Admin::PagesController, type: :controller do
 
       added_section = page.sections.order(:id).last
       expect(added_section.section_name).to be_present
-      expect(added_section.content_type).to eq(page.section)
+      expect(added_section.page_id).to eq(page.id)
       expect(added_section.section_order).to eq(section.section_order + 1)
       expect(response).to redirect_to(edit_admin_section_path(added_section,
         read_only_content_type: true, new_section: true,

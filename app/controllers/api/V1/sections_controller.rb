@@ -22,7 +22,9 @@ module Api
         results = if params[:id] =~ /\A\d+\z/
                     Section.find_by(id: params[:id])
                   else
-                    Section.by_content_type(params[:id])
+                    # A page's name: that page's sections.
+                    page = Page.find_by(name: params[:id])
+                    page && Section.for_page(page.id)
                   end
 
         if results.present?
@@ -110,7 +112,7 @@ module Api
         section[:cells_attributes] = section.delete(:cells) if section[:cells].present?
 
         section.permit(:enabled,
-          :content_type,
+          :page_id,
           :section_name,
           :section_group,
           :section_order,
@@ -125,7 +127,6 @@ module Api
           formatting:       {},
           cells_attributes: [ :enabled,
                               :id,
-                              :section_name,
                               :cell_name,
                               :cell_type,
                               :cell_order,

@@ -6,6 +6,7 @@ class FooterItem < ApplicationRecord
   include BitemporalRecord
   include AdminNavigationProtection
   include SafeLink
+  include PageLink
 
   LABEL_LIMIT = 60
   has_many :sub_items, -> { order(:footer_order, :id) }, class_name: "FooterItem", foreign_key: "parent_id", primary_key: :id, inverse_of: :parent

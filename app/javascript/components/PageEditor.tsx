@@ -7,7 +7,6 @@ import GeneratePage from "./GeneratePage";
 import RenderSection from "./RenderSection";
 import GenerateSections from "./GenerateSections";
 import AddPageToMenu from "./AddPageToMenu";
-import { renderInput } from "./renderControlFunctions";
 import { isPresent } from "./utilities";
 import { sortSections } from "../services/sectionService";
 import { deleteMenuItem } from "../services/menuItemService";
@@ -71,15 +70,6 @@ const PageEditor: React.FC<PageEditorProps> = ({
 
         break;
 
-      case "name":
-        setPageData((prev) => ({
-          ...prev,
-          name: newValue,
-          section: newValue,
-        }));
-
-        break;
-
       default:
         setPageData((prev) => ({
           ...prev,
@@ -89,7 +79,7 @@ const PageEditor: React.FC<PageEditorProps> = ({
   }, []);
 
   const canSave = (): boolean => {
-    return isPresent(pageData.name) && isPresent(pageData.section);
+    return isPresent(pageData.name);
   };
 
   const handleGenerate = (page: Page) => {
@@ -201,7 +191,6 @@ const PageEditor: React.FC<PageEditorProps> = ({
           <GeneratePage
             title="New Page"
             name={options.defaultPageName}
-            section={options.defaultPageName}
             options={options}
             onFinished={handleGenerate}
           />
@@ -242,7 +231,6 @@ const PageEditor: React.FC<PageEditorProps> = ({
           <SectionEditor
             key={pageData.sections[editingSection].id ?? editingSection}
             section={pageData.sections[editingSection]}
-            contentType={pageData.section}
             options={options}
             onFinished={finishedEditingSection}
           />
@@ -260,21 +248,6 @@ const PageEditor: React.FC<PageEditorProps> = ({
         <EnabledSwitch enabled={pageData?.enabled} onChange={enabled => setPageData(previous => previous ? { ...previous, enabled } : previous)} />
         {renderTitle(pageData.title, setValue)}
         {renderPageName(pageData.name, setValue)}
-        <div className="row mb-2">
-          <div className="col-2 d-flex align-items-center">Section Group*:</div>
-          <div className="col-5">
-            <div id="sectionDiv">
-              {renderInput(
-                "section",
-                pageData.section,
-                setValue as any,
-                null,
-                {},
-                "Enter the section group for the page",
-              )}
-            </div>
-          </div>
-        </div>
         {renderAccess(pageData.access, setValue)}
         {pageData.name && canSave() && (
           <>

@@ -21,7 +21,9 @@ module Api
         if params[:id] =~ /\A\d+\z/
           results = Cell.find_by(id: params[:id])
         else
-          results = Cell.by_section_name(params[:id])
+          # A section's name: that section's columns.
+          section = Section.find_by(section_name: params[:id])
+          results = section && Cell.for_section(section.id)
         end
 
         if results.present?
@@ -99,9 +101,9 @@ module Api
           options:    {},
           formatting: {}
         )
-        if attributes.key?(:section_name)
-          attributes[:section_id] = Section.find_by(section_name: attributes[:section_name])&.id
-        end
+        # Older clients name the section instead of giving its id.
+        name = attributes.delete(:section_name)
+        attributes[:section_id] ||= Section.find_by(section_name: name)&.id if name.present?
         attributes
       end
     end

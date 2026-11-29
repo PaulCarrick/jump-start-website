@@ -16,10 +16,10 @@ RSpec.describe Page, type: :model do
   end
 
   describe "scopes" do
-    let!(:page_1) { Page.create!(name: "Page 1", section: "Section 1") }
-    let!(:page_2) { Page.create!(name: "Page 2", section: "Section 2") }
-    let!(:section_1) { Section.create!(page: page_1, section_name: "first", content_type: "Section 1", section_order: 1, description: "This is a test page.") }
-    let!(:section_2) { Section.create!(page: page_1, section_name: "second", content_type: "Section 1", section_order: 2, description: "This is a test page.") }
+    let!(:page_1) { Page.create!(name: "Page 1") }
+    let!(:page_2) { Page.create!(name: "Page 2") }
+    let!(:section_1) { Section.create!(page: page_1, section_name: "first", section_order: 1, description: "This is a test page.") }
+    let!(:section_2) { Section.create!(page: page_1, section_name: "second", section_order: 2, description: "This is a test page.") }
 
     describe ".by_page_name" do
       it "returns pages by name with associated sections ordered by section_order" do
@@ -29,55 +29,50 @@ RSpec.describe Page, type: :model do
         expect(result.first.sections).to eq([ section_1, section_2 ])
       end
     end
-
-    describe ".by_section" do
-      it "returns the page matching the given section" do
-        result = Page.by_section("Section 1")
-        expect(result).to include(page_1)
-        expect(result).not_to include(page_2)
-      end
-
-      it "limits the result to one record" do
-        result = Page.by_section("Section 1")
-        expect(result.size).to eq(1)
-      end
-    end
   end
 
   describe "validations" do
     it "validates presence of name" do
-      page = Page.new(section: "Section 1")
+      page = Page.new
       expect(page.valid?).to be false
       expect(page.errors[:name]).to include("can't be blank")
     end
 
-    it "validates presence of section" do
-      page = Page.new(name: "Page 1")
-      expect(page.valid?).to be false
-      expect(page.errors[:section]).to include("can't be blank")
+    it "is valid with just a name" do
+      page = Page.create!(name: "Page 1")
+      expect(page.valid?).to be true
     end
 
-    it "is valid with a name and section" do
-      page = Page.create!(name: "Page 1", section: "Section 1")
-      expect(page.valid?).to be true
+    it "accepts and ignores the old Section field" do
+      page = Page.create!(name: "Page 1", section: "Old content type")
+      expect(Page.find(page.id).section).to be_nil
+      expect(Page.create!(name: "Page 2", section: "Old content type")).to be_persisted
     end
   end
 
   describe "integration with sections" do
     it "associates sections correctly" do
-      page = Page.create!(name: "Page 1", section: "Section 1")
-      section_1 = Section.create!(page: page, section_name: "first", content_type: "Section 1", description: "Test Section 1",  section_order: 1)
-      section_2 = Section.create!(page: page, section_name: "second", content_type: "Section 1", description: "Test Section 2",  section_order: 2)
+      page = Page.create!(name: "Page 1")
+      section_1 = Section.create!(page: page, section_name: "first", description: "Test Section 1",  section_order: 1)
+      section_2 = Section.create!(page: page, section_name: "second", description: "Test Section 2",  section_order: 2)
       expect(page.sections).to include(section_1, section_2)
+      expect(page.ordered_sections).to eq([ section_1, section_2 ])
     end
 
     it "does not include unrelated sections" do
-      page = Page.create!(name: "Page 1", section: "Section 1")
-      section_1 = Section.create!(page: page, section_name: "first", content_type: "Section 1", description: "Test Section 1",  section_order: 1)
-      section_2 = Section.create!(page: page, section_name: "second", content_type: "Section 1", description: "Test Section 2",  section_order: 2)
-      other_page = Page.create!(name: "Unrelated", section: "other")
-      unrelated_section = Section.create!(page: other_page, section_name: "unrelated", content_type: "Unrelated", description: "Unrelated Test Section",  section_order: 1)
+      page = Page.create!(name: "Page 1")
+      Section.create!(page: page, section_name: "first", description: "Test Section 1",  section_order: 1)
+      other_page = Page.create!(name: "Unrelated")
+      unrelated_section = Section.create!(page: other_page, section_name: "unrelated", description: "Unrelated Test Section",  section_order: 1)
       expect(page.sections).not_to include(unrelated_section)
+      expect(page.ordered_sections).not_to include(unrelated_section)
+    end
+
+    it "keeps its sections when the page is renamed" do
+      page = Page.create!(name: "Page 1")
+      section = Section.create!(page: page, section_name: "first", description: "Test Section 1", section_order: 1)
+      page.update!(name: "Renamed page")
+      expect(Page.find_by(name: "Renamed page").ordered_sections).to eq([ section ])
     end
   end
 
@@ -109,7 +104,7 @@ RSpec.describe Page, type: :model do
       expect(record.sections.map(&:id)).to eq(expected_ids)
     end
 
-    %i[by_id by_page_name by_section].each do |scope|
+    %i[by_id by_page_name].each do |scope|
       [ false, true ].each do |with_cells|
         it "orders #{scope} sections #{with_cells ? 'with' : 'without'} columns" do
           if with_cells
@@ -118,7 +113,7 @@ RSpec.describe Page, type: :model do
             create(:cell, section: tied, cell_order: 1)
             create(:cell, section: first, cell_order: 99)
           end
-          key = { by_id: page_record.id, by_page_name: page_record.name, by_section: page_record.section }.fetch(scope)
+          key = { by_id: page_record.id, by_page_name: page_record.name }.fetch(scope)
           record = Page.public_send(scope, key).first
           expect(record.association(:sections)).to be_loaded
           expect(record.sections.map(&:id)).to eq(expected_ids)

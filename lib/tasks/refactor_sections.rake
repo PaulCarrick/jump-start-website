@@ -31,7 +31,7 @@ namespace :sections do
         section.generate_cells
 
         if section.errors.present?
-          identifier = "(#{section.id} - #{section.content_type} #{section.section_order})"
+          identifier = "(#{section.id} - #{section.section_name} #{section.section_order})"
 
           display_errors(section.errors, section, identifier, section.description, section.formatting)
 

@@ -9,6 +9,7 @@ import {
   CellActionCallback,
   CellCallback,
   ImageType,
+  SectionChoice,
 } from "../types/dataTypes";
 import Select from "react-select";
 import React, { useState } from "react";
@@ -28,7 +29,8 @@ import { useEditorDraft } from "../hooks/useEditorDraft";
 // Define types for Cell and Section
 interface EditorOptions {
   force?: boolean;
-  availableSectionNames?: string[] | null;
+  // The sections the column can be moved to; it is saved with the chosen id.
+  availableSections?: SectionChoice[] | null;
   availableImages?: string[] | null;
   availableImageGroups?: string[] | null;
   availableVideos?: string[] | null;
@@ -74,7 +76,7 @@ const CellEditor: React.FC<CellEditorProps> = ({
   );
   const [imageMode, setImageMode] = useState<ImageType>(() => savedImageType(cellData?.image));
   // The section the column is in now; choosing another one moves the column.
-  const [startingSection] = useState<string>(() => (cell?.section_name || "").trim());
+  const [startingSectionId] = useState<number | null>(() => cell?.section_id ?? null);
   const [error, setError] = useState<string | null>(null);
   // An image column opens on its picture; anything else on its text.
   const [activeTab, setActiveTab] = useState<CellEditorTab>(() =>
@@ -117,15 +119,31 @@ const CellEditor: React.FC<CellEditorProps> = ({
     }
   };
 
+  // A section is shown by its current name; the column stores its id.
+  const sectionLabel = (sectionId: number): string => {
+    const choice = (editorOptions.availableSections || []).find((item) => item.id === sectionId);
+    if (choice) return choice.name;
+    if (sectionId === cell?.section_id && cell?.section_name) return cell.section_name;
+    return `section ${sectionId}`;
+  };
+
+  const moveToSection = (sectionId: number | null) => {
+    setCellData((previous) => {
+      if (!previous) return null;
+      const choice = (editorOptions.availableSections || []).find((item) => item.id === sectionId);
+      return { ...previous, section_id: sectionId, section_name: choice?.name ?? previous.section_name };
+    });
+  };
+
   const handleSubmit = () => {
     let result = null;
 
     if (!cellData) return;
 
-    const target = (cellData.section_name || "").trim();
-    if (startingSection && target && target !== startingSection && cellData.id && cellData.id > 0) {
+    const target = cellData.section_id ?? null;
+    if (startingSectionId && target && target !== startingSectionId && cellData.id && cellData.id > 0) {
       const sure = window.confirm(
-        `Move this column out of the section “${startingSection}” and into “${target}”?\n\n` +
+        `Move this column out of the section “${sectionLabel(startingSectionId)}” and into “${sectionLabel(target)}”?\n\n` +
         "This does not rename the section. To rename a section, change its Section name in the section's panel.",
       );
       if (!sure) return;
@@ -156,8 +174,14 @@ const CellEditor: React.FC<CellEditorProps> = ({
 
   // Which section the column is in. Changing it moves the column (it does not
   // rename the section), so the field says so and warns while a move is set.
-  const chosenSection = (cellData.section_name || "").trim();
-  const moving = Boolean(startingSection && chosenSection && chosenSection !== startingSection);
+  const chosenSectionId = cellData.section_id ?? null;
+  const chosenSection = chosenSectionId ? sectionLabel(chosenSectionId) : "";
+  const startingSection = startingSectionId ? sectionLabel(startingSectionId) : "";
+  const moving = Boolean(startingSectionId && chosenSectionId && chosenSectionId !== startingSectionId);
+  const sectionOptions = (editorOptions.availableSections || []).map((choice) => ({
+    label: choice.name,
+    value: choice.id,
+  }));
   const sectionField = (
     <div className="mb-3 cell-section-field">
       <label htmlFor="section_name" className="form-label">Section this column belongs to</label>
@@ -166,9 +190,9 @@ const CellEditor: React.FC<CellEditorProps> = ({
       ) : (
         <Select
           inputId="section_name"
-          value={chosenSection ? { label: chosenSection, value: chosenSection } : null}
-          options={(editorOptions.availableSectionNames || []).map((name) => ({ label: name, value: name }))}
-          onChange={(option) => setValue(option?.value || "", "section_name")}
+          value={sectionOptions.find((option) => option.value === chosenSectionId) ?? null}
+          options={sectionOptions}
+          onChange={(option) => moveToSection(option?.value ?? null)}
           isSearchable
           placeholder="Choose a section…"
         />
@@ -186,7 +210,7 @@ const CellEditor: React.FC<CellEditorProps> = ({
       {moving && (
         <div className="alert alert-warning py-2 mt-2 mb-0" role="alert">
           When you save, this column moves from <strong>{startingSection}</strong> to <strong>{chosenSection}</strong>.{" "}
-          <button type="button" className="btn btn-link p-0 align-baseline" onClick={() => setValue(startingSection, "section_name")}>
+          <button type="button" className="btn btn-link p-0 align-baseline" onClick={() => moveToSection(startingSectionId)}>
             Keep it in {startingSection}
           </button>
         </div>

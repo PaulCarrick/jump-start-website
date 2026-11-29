@@ -19,7 +19,6 @@ end
 FactoryBot.define do
   factory :cell do
     association :section
-    section_name { section&.section_name || "Test" }
     sequence(:cell_name) { |n| "test-cell-#{n}" }
     cell_order { 1 }
     image { "ImageFile:test" }

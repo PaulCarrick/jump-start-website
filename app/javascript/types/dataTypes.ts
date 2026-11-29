@@ -50,6 +50,12 @@ export type Cell = {
   width?: string | null;
 };
 
+// A section a column can be put in: saved as its id, shown by its name.
+export type SectionChoice = {
+  id: number;
+  name: string;
+};
+
 export type Section = {
   enabled?: boolean;
   index?: number | null;
@@ -73,7 +79,6 @@ export type Page = {
   enabled?: boolean;
   id?: number | null;
   name?: string | null;
-  section?: string | null;
   title?: string | null;
   access?: string | null;
   menu_item: MenuItem | null;

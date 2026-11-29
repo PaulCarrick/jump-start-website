@@ -119,7 +119,8 @@ const GenerateSections: React.FC<GenerateSectionsProps> = ({
       return;
     }
 
-    const contentType: string | null = page?.section ? page.section : null;
+    // A section belongs to the page it is saved with (its page_id).
+    const contentType: string | null = null;
     const sections: Section[]        = isPresent(sectionTemplate) ?
                                        generateSections(sectionName,
                                                         contentType,

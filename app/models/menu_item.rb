@@ -6,6 +6,7 @@ class MenuItem < ApplicationRecord
   include BitemporalRecord
   include AdminNavigationProtection
   include SafeLink
+  include PageLink
 
   # Help: the links at the foot of the admin sidebar (Help, Video Tutorial, New Site Tutorial).
   MENU_TYPES  = %w[Main Admin Help].freeze

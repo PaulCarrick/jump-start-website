@@ -126,7 +126,8 @@ RSpec.describe "Cell administration", type: :request do
       expect(response).to have_http_status(:ok)
       editor = Nokogiri::HTML(response.body).at_css('[data-react-class="CellEditor"]')
       props = JSON.parse(editor['data-react-props'])
-      expect(props.fetch("editorOptions").fetch("availableSectionNames")).to include(section.section_name)
+      choices = props.fetch("editorOptions").fetch("availableSections")
+      expect(choices).to include(include("id" => section.id, "name" => section.section_name))
     end
 
     it "renders the existing column in the edit React component" do
