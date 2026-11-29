@@ -275,6 +275,7 @@ Save Changes and Cancel only touch what you changed after choosing Edit Page. Ch
    - on a **column's** text or the space beside it: that column;
    - on the **space above or below a section's content**: that section;
    - anywhere else, such as **beside the buttons**: the page's settings and its sections.
+   On a column, the menu also offers the column's section (**Edit section**), so either can be opened from the column.
 3. Make the change and save it (tick **Publish** to publish it at once). The editor closes and the page reloads, where you were, to show what you saved.
 4. **Cancel** or **✕** closes the editor without saving.
 

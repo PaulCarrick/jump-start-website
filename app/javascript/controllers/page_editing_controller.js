@@ -51,7 +51,7 @@ export default class extends Controller {
     if (cell) {
       // Columns stretch to the height of their row, so the white space above
       // and below a row's content lies inside them: that space is the section.
-      if (section && this.outsideContent(section, y)) return sectionChoice;
+      if (section && y !== null && this.outsideContent(section, y)) return sectionChoice;
       return { label: 'Edit column', title: `Column in ${section?.dataset.sectionName || 'this section'}`, url: `${this.editorValue}?cell=${cell.dataset.cellId}`, outline: cell };
     }
     if (sectionChoice) return sectionChoice;
@@ -92,19 +92,34 @@ export default class extends Controller {
     const menu = document.createElement('div');
     menu.className = 'page-edit-menu';
     menu.setAttribute('role', 'menu');
-    const item = document.createElement('button');
-    item.type = 'button';
-    item.className = 'page-edit-menu-item';
-    item.setAttribute('role', 'menuitem');
-    item.textContent = choice.label;
-    item.addEventListener('click', clickEvent => {
-      clickEvent.stopPropagation();
-      this.close();
-      this.openEditor(choice);
-    });
-    menu.append(item);
-    // Duplicating: the section under the pointer, or its whole group.
+    // The part under the pointer first; on a column, its section as well
+    // (and the column when the pointer was in the space around it).
     const section = event.target.closest?.('[data-section-id]');
+    const cell = event.target.closest?.('[data-cell-id]');
+    const choices = [ choice ];
+    if (cell && section) {
+      const cellChoice = this.target(cell, null);
+      const sectionChoice = this.sectionChoice(section);
+      [ cellChoice, sectionChoice ].forEach(other => {
+        if (!choices.some(existing => existing.url === other.url)) choices.push(other);
+      });
+    }
+    const items = choices.map(each => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'page-edit-menu-item';
+      item.setAttribute('role', 'menuitem');
+      item.textContent = each.label;
+      item.addEventListener('click', clickEvent => {
+        clickEvent.stopPropagation();
+        this.close();
+        this.openEditor(each);
+      });
+      menu.append(item);
+      return item;
+    });
+    const item = items[0];
+    // Duplicating: the section under the pointer, or its whole group.
     if (section && this.duplicateValue) {
       const extra = [ { label: 'Duplicate section…', group: false } ];
       if (section.dataset.sectionGroup) extra.push({ label: `Duplicate group “${section.dataset.sectionGroup}”…`, group: true });
