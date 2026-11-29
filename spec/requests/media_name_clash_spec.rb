@@ -70,14 +70,30 @@ RSpec.describe 'Renaming a media file', type: :request do
     Nokogiri::HTML(response.body).at_css('input[name="image_file[name]"]')
   end
 
-  it 'allows a new name until the file is first published' do
+  it 'allows a new name after publishing and rewrites the pages that use it, as drafts published together' do
     post admin_image_files_path, params: { image_file: { name: 'Do You Know Him', image: fixture_file_upload('short-tune.mp3', 'audio/mpeg') } }
     image = ImageFile.pending_versions.last
+    page_record = create(:page)
+    section = create(:section, page: page_record, image: 'ImageSection:Do You Know Him', description: nil)
+    picture = create(:cell, section: section, image: 'ImageFile:Do You Know Him', content: nil)
+    listen = create(:cell, section: section, image: nil, content: '<p>VideoImage:&quot;Do You Know Him|Listen&quot; and VideoImage:"Do You Know Him"</p>')
+    list = create(:cell, section: section, image: '[Do You Know Him, Other]', content: nil)
+    untouched = create(:cell, section: section, image: 'ImageFile:Do You Know Him Too', content: nil)
+    post admin_deploy_publishing_path
+
     get edit_admin_image_file_path(image)
     expect(name_field['readonly']).to be_nil
+    patch admin_image_file_path(image), params: { image_file: { name: 'Do You Know Her' } }
+
+    expect(Cell.pending_versions.find_by(id: picture.id).image).to eq('ImageFile:Do You Know Her')
+    expect(Cell.live_versions.find_by(id: picture.id).image).to eq('ImageFile:Do You Know Him')
 
     post admin_deploy_publishing_path
-    get edit_admin_image_file_path(image)
-    expect(name_field['readonly']).to be_present
+    expect(ImageFile.live_versions.find_by(id: image.id).name).to eq('Do You Know Her')
+    expect(Section.live_versions.find_by(id: section.id).image).to eq('ImageSection:Do You Know Her')
+    expect(Cell.live_versions.find_by(id: picture.id).image).to eq('ImageFile:Do You Know Her')
+    expect(Cell.live_versions.find_by(id: listen.id).content).to eq('<p>VideoImage:&quot;Do You Know Her|Listen&quot; and VideoImage:"Do You Know Her"</p>')
+    expect(Cell.live_versions.find_by(id: list.id).image).to eq('[Do You Know Her, Other]')
+    expect(Cell.live_versions.find_by(id: untouched.id).image).to eq('ImageFile:Do You Know Him Too')
   end
 end
