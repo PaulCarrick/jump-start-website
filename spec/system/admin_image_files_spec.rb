@@ -76,7 +76,6 @@ RSpec.describe "Admin Image Files", type: :system do
       sleep 2
       fill_in "image_file[name]", with: "New Image"
       attach_file "image_file[image]", Rails.root.join("spec/fixtures/files/sample.jpg")
-      select "JPEG", from: "Mime Type"
       fill_in "image_file[group]", with: "New Group"
       fill_in "image_file[slide_order]", with: 2
       fill_in_quill_editor("image-file-caption", with: "New Caption")

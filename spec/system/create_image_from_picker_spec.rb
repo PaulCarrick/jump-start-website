@@ -14,7 +14,6 @@ RSpec.describe 'Create images while editing', type: :system do
     within_frame(find('iframe[title="New Media form"]')) do
       fill_in 'image_file[name]', with: name
       attach_file 'image_file[image]', Rails.root.join('spec/fixtures/files/sample.jpg')
-      select 'JPEG', from: 'Mime Type'
       fill_in 'image_file[group]', with: 'New gallery'
       fill_in_quill_editor('image-file-caption', with: 'A caption')
       fill_in_quill_editor('image-file-description', with: 'An image description')
