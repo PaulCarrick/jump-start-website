@@ -39,3 +39,6 @@ application.register("page-editing", PageEditingController)
 
 import SiteBackupController from "./site_backup_controller"
 application.register("site-backup", SiteBackupController)
+
+import EditorDialogController from "./editor_dialog_controller"
+application.register("editor-dialog", EditorDialogController)

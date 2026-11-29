@@ -508,10 +508,8 @@ a.admin-card:hover { color: var(--admin-text); border-color: var(--admin-accent)
 .admin-segment { padding: 6px 14px; border-radius: 7px; color: var(--admin-muted); text-decoration: none; font-weight: 500; }
 .admin-segment:hover { color: var(--admin-text); background: var(--admin-ground); }
 .admin-segment.is-current { background: var(--admin-accent); color: #fff; }
-.admin-menus { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
-@media (max-width: 900px) { .admin-menus { grid-template-columns: 1fr; } }
-.admin-menu-tree-box, .admin-menu-panel { background: var(--admin-panel); border: 1px solid var(--admin-line); border-radius: 12px; padding: 16px; }
-.admin-menu-panel { position: sticky; top: 72px; }
+.admin-menus { display: block; }
+.admin-menu-tree-box { background: var(--admin-panel); border: 1px solid var(--admin-line); border-radius: 12px; padding: 16px; }
 .admin-panel-title { font-size: 17px; font-weight: 600; margin: 0 0 6px; overflow-wrap: anywhere; }
 .admin-panel-empty { color: var(--admin-muted); }
 .admin-panel-more { margin-bottom: 8px; }
@@ -588,8 +586,7 @@ a.admin-card:hover { color: var(--admin-text); border-color: var(--admin-accent)
 }
 .admin-slide-pdf { font-size: 9px; font-weight: 700; letter-spacing: 0.02em; }
 .admin-slide-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.admin-media { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
-@media (max-width: 900px) { .admin-media { grid-template-columns: 1fr; } .admin-media-panel { order: -1; position: static; } .admin-media-panel.is-empty { display: none; } }
+.admin-media { display: block; }
 .admin-media-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 .admin-media-card { background: var(--admin-panel); border: 1px solid var(--admin-line); border-radius: 10px; overflow: hidden; }
 .admin-media-card.is-selected { border-color: var(--admin-accent); box-shadow: 0 0 0 2px rgba(31, 95, 214, 0.25); }
@@ -606,10 +603,12 @@ a.admin-card:hover { color: var(--admin-text); border-color: var(--admin-accent)
 .admin-media-meta { display: grid; padding: 6px 8px 8px; min-width: 0; }
 .admin-media-name { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .admin-media-sub { color: var(--admin-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.admin-media-preview { margin: -16px -16px 12px; background: var(--admin-ground); border-radius: 12px 12px 0 0; overflow: hidden; }
-.admin-media-preview img, .admin-media-preview video { display: block; width: 100%; max-height: 260px; object-fit: contain; }
+.admin-media-details { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: 24px; align-items: start; }
+@media (max-width: 900px) { .admin-media-details { grid-template-columns: 1fr; } }
+.admin-media-preview { background: var(--admin-ground); border-radius: 12px; overflow: hidden; }
+.admin-media-preview img, .admin-media-preview video { display: block; width: 100%; max-height: 70vh; object-fit: contain; }
 .admin-media-preview audio { display: block; width: calc(100% - 24px); margin: 24px 12px; }
-.admin-media-preview iframe { display: block; width: 100%; height: 360px; border: 0; background: #fff; }
+.admin-media-preview iframe { display: block; width: 100%; height: 70vh; border: 0; background: #fff; }
 .admin-media-open { display: block; padding: 8px 12px; font-size: 13px; }
 .admin-media-preview .admin-media-missing { height: 120px; }
 .admin-media-facts { font-size: 14px; margin: 8px 0 12px; }
@@ -761,3 +760,30 @@ li.is-dragging > .outline-row { opacity: 0.4; }
 .admin-backup-plan:empty { display: none; }
 .admin-backup-confirm { max-width: 16rem; }
 .admin-backup-status { overflow-wrap: anywhere; }
+
+/* An editor in an overlay over its list (shared/_editor_dialog,
+   editor_dialog_controller.js): the Media file details and the Menus item
+   editor. At least 80% of the screen (92% of each side), like the page
+   editor's overlay. */
+.editor-dialog {
+  width: 92vw;
+  height: 92vh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+  background: var(--admin-panel, #fff);
+  color: inherit;
+}
+.editor-dialog[open] { display: flex; flex-direction: column; }
+.editor-dialog::backdrop { background: rgba(15, 20, 30, 0.55); }
+.editor-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 10px 16px; border-bottom: 1px solid var(--admin-line); background: var(--admin-ground); }
+.editor-dialog-title { margin: 0; font-size: 1.05rem; font-weight: 600; overflow-wrap: anywhere; }
+.editor-dialog-close { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid var(--admin-line); border-radius: 50%; background: #fff; color: inherit; font-size: 15px; line-height: 1; text-decoration: none; }
+.editor-dialog-close:hover, .editor-dialog-close:focus-visible { border-color: var(--admin-accent); color: var(--admin-accent); }
+.editor-dialog-body { flex: 1; overflow: auto; padding: 16px 20px; }
+html.editor-dialog-open { overflow: hidden; }
+@media (max-width: 575.98px) { .editor-dialog { width: 100vw; height: 100vh; border-radius: 0; } }

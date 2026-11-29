@@ -21,6 +21,32 @@ RSpec.describe 'Admin Menus screen', type: :request do
 
   before { sign_in admin }
 
+  it 'edits the chosen item in an overlay whose Save and Close go back to the menu' do
+    get admin_menus_path(selected: second.id)
+
+    document = Nokogiri::HTML(response.body)
+    dialog = document.at_css('dialog.editor-dialog[data-controller="editor-dialog"]')
+    expect(dialog).to be_present
+    expect(dialog.at_css('.editor-dialog-title').text).to eq('Second')
+    expect(dialog['data-editor-dialog-close-url-value']).to eq(admin_menus_path(kind: 'header'))
+    expect(dialog.at_css('input[name="return_url"]')['value']).to eq(admin_menus_path(kind: 'header'))
+    expect(dialog.at_css('input[name="publish"]')).to be_present
+    expect(document.at_css('aside.admin-menu-panel')).to be_nil
+  end
+
+  it 'adds an item in an overlay' do
+    get admin_menus_path(kind: 'footer', new: 1)
+
+    dialog = Nokogiri::HTML(response.body).at_css('dialog.editor-dialog')
+    expect(dialog.at_css('.editor-dialog-title').text).to eq('New item')
+    expect(dialog.at_css("form[action='#{admin_footer_items_path}']")).to be_present
+  end
+
+  it 'shows no overlay until an item is chosen' do
+    get admin_menus_path
+    expect(Nokogiri::HTML(response.body).at_css('dialog.editor-dialog')).to be_nil
+  end
+
   it 'shows the header tree without the Admin menu entries' do
     get admin_menus_path
     expect(response).to have_http_status(:ok)

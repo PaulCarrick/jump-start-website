@@ -1,0 +1,14 @@
+<%# An editor in an overlay over the list it belongs to (editor_dialog_controller.js),
+    at least 80% of the screen. Locals: title, close_url. The ✕ goes back to
+    close_url, as Escape does. The editor's own Save returns to the list, so
+    the overlay closes on save as well as on cancel. %>
+<dialog class="editor-dialog" aria-labelledby="editor-dialog-title"
+        data-controller="editor-dialog" data-editor-dialog-close-url-value="<%= close_url %>">
+  <div class="editor-dialog-header">
+    <h2 class="editor-dialog-title" id="editor-dialog-title"><%= title %></h2>
+    <%= link_to("✕", close_url, class: "editor-dialog-close", target: "_self", title: "Close", aria: { label: "Close" }) %>
+  </div>
+  <div class="editor-dialog-body">
+    <%= yield %>
+  </div>
+</dialog>

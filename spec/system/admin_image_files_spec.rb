@@ -59,6 +59,20 @@ RSpec.describe "Admin Image Files", type: :system do
       expect(page).to have_css("form[action='#{admin_image_file_path(image_file)}'] button", text: "Delete")
     end
 
+    it "shows a file's details in an overlay that closes on save" do
+      search_image_files("Test Image")
+      click_link "Details of Test Image"
+
+      expect(page).to have_css(".editor-dialog[open]", text: "Test Caption")
+      within(".editor-dialog") do
+        fill_in "Group", with: "Other Group"
+        click_button "Save"
+      end
+      expect(page).to have_content("updated successfully")
+      expect(page).to have_no_css(".editor-dialog")
+      expect(image_file.reload.group).to eq("Other Group")
+    end
+
     it "navigates to the new image file page" do
       click_link "New Media"
       expect(page).to have_current_path(new_admin_image_file_path)
