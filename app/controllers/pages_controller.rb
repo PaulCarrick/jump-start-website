@@ -189,9 +189,14 @@ class PagesController < ApplicationController
       label = view_context.strip_tags(image_file&.caption.to_s).squish
       label = image_file&.name unless label.present?
 
+      # The link goes to the file; utilities.js opens it in the player over
+      # the page (data-media-player names its type). The old href="#" with an
+      # onclick jumped to the top of the page instead.
       video_tag = view_context.link_to(label,
-                                       '#',
-                                       onclick: "showVideoPlayer('#{image_url}', '#{image_file&.mime_type}')")
+                                       image_url,
+                                       data:   { media_player: image_file&.mime_type.to_s },
+                                       target: "_blank",
+                                       rel:    "noopener")
       content.description.gsub!(VIDEO_IMAGE_PATTERN, video_tag)
     end
   end

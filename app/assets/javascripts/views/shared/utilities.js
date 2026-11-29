@@ -151,6 +151,8 @@ function checkJSON(field, jsonText) {
 // player's PDF viewer. The type is the file's MIME type; without it, the
 // address's extension decides (.mp3 is audio, .pdf a PDF).
 function showVideoPlayer(src, mimeType) {
+  addVideoPlayer();
+
   const videoPlayer  = document.getElementById('videoPlayer');
   const videoElement = document.getElementById('videoElement');
   const audioElement = document.getElementById('audioElement');
@@ -174,6 +176,45 @@ function showVideoPlayer(src, mimeType) {
 
   playerElement.src         = src;
   videoPlayer.style.display = 'block';
+}
+
+// The player is part of a page's layout (_page_contents.erb). A screen
+// without it, such as the column editor's preview, gets one the first time a
+// video link is clicked, so the link never does nothing.
+function addVideoPlayer() {
+  if (document.getElementById('videoPlayer'))
+    return;
+
+  const videoPlayer = document.createElement('div');
+
+  videoPlayer.id            = 'videoPlayer';
+  videoPlayer.style.cssText = 'display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8); z-index: 3000;';
+  videoPlayer.innerHTML     =
+    '<div style="position: relative; width: 80%; max-width: 800px; margin: 50px auto; background: #fff; padding: 20px; border-radius: 10px;">' +
+    '<video id="videoElement" controls style="width: 100%;"></video>' +
+    '<audio id="audioElement" controls style="width: 100%; display: none;"></audio>' +
+    '<iframe id="pdfElement" title="PDF viewer" style="width: 100%; height: 70vh; border: 0; display: none;"></iframe>' +
+    '<a id="pdfLink" href="#" target="_blank" rel="noopener" style="display: none;">Open the PDF in a new tab</a>' +
+    '<button type="button" class="btn btn-danger" onclick="closeVideoPlayer()" style="display: block; margin: 20px auto;">Close</button>' +
+    '</div>';
+  document.body.appendChild(videoPlayer);
+}
+
+// A link made from a VideoImage:"name" tag goes to the file itself and names
+// its type in data-media-player. Clicking it opens the player over the page
+// instead; if this script is not on the page, the browser opens the file in
+// a new tab rather than jumping to the top of the page.
+if (!window.mediaPlayerLinksReady) {
+  window.mediaPlayerLinksReady = true;
+  document.addEventListener('click', event => {
+    const link = event.target.closest && event.target.closest('a[data-media-player]');
+
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
+
+    event.preventDefault();
+    showVideoPlayer(link.getAttribute('href'), link.dataset.mediaPlayer);
+  });
 }
 
 function closeVideoPlayer() {
