@@ -50,7 +50,7 @@ RSpec.describe 'Moving a column to another section', type: :system do
   end
 end
 
-RSpec.describe 'The section field in the page workspace', type: :system do
+RSpec.describe 'The section field in the page editor', type: :system do
   let!(:site_setup) { SiteSetup.find_by(configuration_name: 'default') }
   let!(:page_record) { create(:page, name: 'garden', section: 'garden-content', title: 'Our Garden') }
   let!(:roses) { create(:section, page: page_record, content_type: 'garden-content', section_name: 'roses', image: nil, description: nil) }
@@ -59,8 +59,8 @@ RSpec.describe 'The section field in the page workspace', type: :system do
   it 'is read-only and points to where a section is renamed' do
     driven_by(:selenium_chrome_headless)
     login_as(create(:user, access: 'super'))
-    visit admin_page_workspace_path(page_record, cell: column.id)
-    within('.workspace-panel') { click_button 'Advanced' }
+    visit admin_page_editor_path(page_record, cell: column.id)
+    within('.page-editor') { click_button 'Advanced' }
     expect(find('#section_name', visible: :all)[:readonly]).to be_truthy
     expect(page).to have_content("To rename this section, change its Section name in the section's panel.")
   end

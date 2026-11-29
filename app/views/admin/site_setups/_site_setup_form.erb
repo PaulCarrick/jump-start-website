@@ -331,6 +331,7 @@
     <span class="form-text">* Required fields</span>
     <%= link_to("Cancel", admin_return_url, class: "btn btn-secondary", target: "_self") %>
     <%= form.submit "Save #{controller.model_title}", class: "btn btn-primary", disabled: !@application_user&.admin? %>
+    <%= render "shared/publish_checkbox" %>
   </div>
 <% end %>
 

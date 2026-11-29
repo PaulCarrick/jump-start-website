@@ -1,9 +1,10 @@
 import { Controller } from '@hotwired/stimulus';
 
-// The page workspace's outline. Sections, and the columns inside a section,
-// move with the ↑ ↓ buttons or by dragging their handle. Each move sends the
-// whole order to the server (saved as drafts) and reloads the page, so the
-// preview shows the new order.
+// The outline in the page editor (the overlay's "Page and sections").
+// Sections, and the columns inside a section, move with the ↑ ↓ buttons or
+// by dragging their handle. Each move sends the whole order to the server
+// (saved as drafts) and reloads the editor; closing the overlay then reloads
+// the page to show the new order.
 export default class extends Controller {
   static targets = ['sections', 'status'];
   static values = { url: String, enabled: Boolean };

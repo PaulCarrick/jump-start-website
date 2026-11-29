@@ -39,10 +39,12 @@ The admin has three parts:
 
 ### A typical change, start to finish
 
-1. Choose **Pages** in the sidebar and click the page's title. The page opens in its workspace.
-2. Click the section in the preview, or the column's name in the outline.
-3. Change the text in the panel on the right and choose **Save Column**. The change is saved as a draft; visitors do not see it yet.
+1. Choose **Pages** in the sidebar and click the page's title. The page itself opens, ready to edit.
+2. Right-click the text you want to change and choose **Edit column**. The editor opens over the page.
+3. Change the text and choose **Save Column**. The editor closes and the page shows the change, as a draft that visitors do not see yet.
 4. Choose **Publish** in the top bar, check the change, and choose **Publish**. Now visitors see it.
+
+To skip step 4, tick **Publish** beside **Save Column** in step 3: the change is saved and published at once.
 
 ### Things that work the same everywhere
 
@@ -50,11 +52,12 @@ The admin has three parts:
 - Fields marked with an **asterisk (\*)** must be filled in.
 - A **Save** button stays greyed out until the form is ready to save (for example, a new section needs its columns generated first).
 - **Cancel** leaves a form without saving what you typed. It does not undo something you already saved.
+- **Publish**, a box beside every **Save** button, publishes that change as soon as it is saved, so visitors see it at once. It starts unticked: leave it so to keep the change as a draft. It publishes only what that Save changed; other waiting drafts stay waiting. If the change cannot be published (for example, it belongs to a page that was never published), it is kept as a draft and the message says why.
 - **History** (top right of most edit screens) lists the earlier versions of what you are editing. See [History and restoring an earlier version](#history-and-restoring-an-earlier-version).
 
 ## Publishing changes
 
-Everything you save in the admin is a **draft**. Visitors keep seeing the live site until you publish. New things and deletions are drafts too. Lists show each item's status: **Live**, **Draft changes**, **New** or **Hidden**.
+Everything you save in the admin is a **draft**, unless you tick **Publish** beside **Save**. Visitors keep seeing the live site until you publish. New things and deletions are drafts too. Lists show each item's status: **Live**, **Draft changes**, **New** or **Hidden**.
 
 The number on the **Publish** button in the top bar is how many changes are waiting.
 
@@ -65,7 +68,7 @@ The number on the **Publish** button in the top bar is how many changes are wait
 1. Choose **Publish** in the top bar. **Review and publish** opens.
 2. Read the list. Changes are **grouped by page**: a page's settings, its sections and columns, and the menu and footer entries that point to it form one group. Changes elsewhere are grouped as Header menu, Footer, Blog, Media, Settings and Users.
 3. Each change says what it is (**New**, **Changed**, **Moved** or **Deleted**). Open a change to compare each field **Live now** (red) with **After publishing** (green).
-4. To look before you publish, choose **Preview draft ↗** beside a page group: it shows the page with its drafts, to administrators only. **Open page** opens the page's workspace; **Edit** opens the record; **History** lists its versions.
+4. To look before you publish, choose **Preview draft ↗** beside a page group: it shows the page with its drafts, to administrators only. **Open page** opens the page, ready to edit; **Edit** opens the record (for a section or column, its editor over the page); **History** lists its versions.
 5. **Untick** any group you want to leave as a draft for now. A group is published or left as a whole, so a page never goes live half-finished. **Select all** and **Select none** tick or untick every group.
 6. If you like, type a **Note for the history** (for example "spring photos").
 7. Choose **Publish N changes** and confirm. The ticked changes go live together. If anything fails, nothing is published.
@@ -96,10 +99,10 @@ Pages, Blog, Users, Settings, Sections and Columns are lists that all work the s
 - **Search:** type in the search box and choose **Search**. **Clear** removes the search. (The Blog list has separate Title, Author, Contents and Posted boxes.)
 - **Sort:** click a column heading to sort by it; click it again to reverse. The arrow shows the current sort. **Clear Sort** goes back to the normal order.
 - **Edit** opens the item.
-- **⋯** opens a menu with **View**, **History** and **Delete**. For pages it also holds **Classic editor**.
+- **⋯** opens a menu with **View**, **History** and **Delete**.
 - **First**, **Previous**, **Next** and **Last** move between pages of results.
 
-![The ⋯ menu on a row: View, Classic editor, History and Delete](../public/admin-help/list-row-menu.webp)
+![The ⋯ menu on a row: View, History and Delete](../public/admin-help/list-row-menu.webp)
 
 ### How to delete something
 
@@ -121,70 +124,47 @@ Pages, sections and columns are tied together by the records themselves, not by 
 
 ## Pages
 
-### The page workspace
+### The page editor
+
+Pages are edited on the page itself.
 
 1. Choose **Pages** in the sidebar.
-2. Click the page's title (or **Edit**). The workspace opens.
+2. Click the page's title (or **Edit**). The page opens with its drafts and the editing bar at the bottom (see [Editing from the page itself](#editing-from-the-page-itself)).
+3. Right-click the part you want to change and choose **Edit …**, or use a section's **✎ Edit** button, or **✎ Page and sections** in the bar.
 
-![The page workspace: the outline on the left, the preview in the middle and the panel on the right](../public/admin-help/workspace.webp)
+The editor opens **over the page**: a window covering most of the screen, with the page dimmed around it. **Save** closes it and the page reloads, where you were, to show the change. **Cancel**, **✕** or the Esc key close it without saving.
 
-The workspace has three parts:
-
-- The **outline** (left) lists the sections (bold) and the columns in each. Click a name to edit it.
-- The **preview** (middle) shows the page as it will look. Click a section to select it. Links in the preview do not take you away.
-- The **panel** (right) edits whatever you selected.
-
-At the top: **History**, **Page settings**, **View page ↗** (the live page in a new tab), **Full-window editor ↗** and **Classic editor** (the older page editor).
-
-### How to edit in a full window
-
-The editor on the right can also fill a whole window, which gives long text and wide layouts more room.
-
-1. In the workspace, choose **Full-window editor ↗**. It opens in a new tab on whatever you were editing: a column, a section, or the page.
-2. Use **Editing** at the top to choose another section or column, or **The page** for the page's own settings (title, name, access, section) and **+ Add section**.
-3. Edit and save as usual; you stay in the full window.
-4. **← Back to the workspace** shows the outline and the preview again, on the same item.
-
-![Full-window editor ↗ next to View page](../public/admin-help/full-window-link.webp)
-
-![A column in the full-window editor](../public/admin-help/full-window-column.webp)
-
-![The page's own settings in the full-window editor](../public/admin-help/full-window-page.webp)
+**✎ Page and sections** shows the page's own settings (title, name, access, enabled) and a list of every section and its columns, hidden ones too. Click a name to edit it, or use **↑** **↓** or drag **⠿** to reorder them, and **+ Add section** to add one.
 
 ### How to change a page's title, address or access
 
-1. Open the page's workspace and choose **Page settings**.
+1. Open the page and choose **✎ Page and sections** in the editing bar.
 2. Change what you need:
    - **Title**: the name shown in the browser tab and in lists.
    - **Name**: the page's address (`portfolio` is `/portfolio`). Changing it changes the address. Menu and footer items that go to the page follow it to the new address; links typed into a column's text, and bookmarks, still use the old one.
    - **Access**: who may see the page. Leave it empty for everyone.
    - **Enabled**: switch off to hide the whole page.
-3. Choose **Save Page**, then publish.
-
-![Page settings: Enabled, Title, Name and Access](../public/admin-help/page-settings.webp)
+3. Choose **Save Page** (tick **Publish** to publish it at once).
 
 ### How to change the text of a column
 
-1. Open the page's workspace.
-2. Click the column's name in the outline (the lighter names under each section), or click the section in the preview and then the column in the panel's list.
-3. The panel opens on the **Content** tab. Change the text in the editor.
-4. Choose **Save Column**. The preview updates.
-5. Publish when you are ready.
+1. Open the page and right-click the column's text, then choose **Edit column**. (Or use **✎ Page and sections** and click the column's name, the lighter names under each section.)
+2. The editor opens over the page, on the **Content** tab. Change the text.
+3. Choose **Save Column**. The editor closes and the page shows the change.
+4. Publish when you are ready, or tick **Publish** beside **Save Column** before saving.
 
-![A column open in the panel, on its Content tab](../public/admin-help/column-content.webp)
-
-The panel has four tabs:
+The column editor has four tabs:
 
 - **Content**: the text (with **Switch to HTML View**) and the column's link.
 - **Media**: the picture, video, MP3, PDF or slide show (a media group), chosen from one list, with **New Media** and **Remove**.
 - **Layout**: the formatting fields (margins, background, media and caption classes and styles).
 - **Advanced**: Enabled, the column's name and its order.
 
-A small preview of the column sits under the tabs. **Delete this column** removes it.
+A small preview of the column sits under the tabs. **Delete this column** removes it. **← (the section's name)** at the top opens the column's section instead.
 
 ### How to choose a column's media
 
-1. Open the page's workspace and click the column's name in the outline. A column with media opens on the **Media** tab; for any other column, choose the **Media** tab.
+1. Open the column's editor (right-click its picture or text on the page and choose **Edit column**). A column with media opens on the **Media** tab; for any other column, choose the **Media** tab.
 2. Click **Media or slide show**. The list has three parts:
    - **Slide shows (media groups)**: every media group, with how many pictures it has. The column shows them one after another, in the group's slide order (set it in Media; see [How to put a group's pictures in order](#how-to-put-a-group-s-pictures-in-order)).
    - **Videos, audio and PDFs**: the MP4 videos, MP3s and PDFs in Media. The column shows a video with play controls, an MP3 in an audio player, and a PDF in a viewer on the page, with an **Open the PDF in a new tab** link under it (most phones show only a PDF's first page, or none, inside a page).
@@ -205,7 +185,7 @@ A small preview of the column sits under the tabs. **Delete this column** remove
 2. Use the pickers for margins, colours (from the site's palette) and classes. **Switch to Formatting Mode** shows the raw CSS classes and styles, for advanced use.
 3. To put the column in a rounded white box with a soft shadow, tick **Use rounded borders** under the margins. Use **Margin Bottom** for the space under the box. If the column has a **Background Color**, the box keeps that colour instead of white.
 4. **Classes** shows the classes the margins and the rounded borders write, and you can type your own there. Untick **Use rounded borders** to take the box away again.
-5. Choose **Save Column** and check the preview, on a narrow window too.
+5. Choose **Save Column** and check the page, on a narrow window too.
 
 ![The Layout tab: margins, backgrounds and classes](../public/admin-help/column-layout.webp)
 
@@ -215,28 +195,24 @@ The **Advanced** tab holds the column's Enabled switch, its name and its order i
 
 ### How to change the order of sections or columns
 
-1. Open the page's workspace.
-2. In the outline, choose **↑** or **↓** beside a section or column to move it one place. Or drag its **⠿** handle up or down.
-3. Sections move within the page; columns move within their section. The new order is saved as a draft at once and the preview updates.
+1. Open the page and choose **✎ Page and sections**.
+2. In the list of sections and columns, choose **↑** or **↓** beside a section or column to move it one place. Or drag its **⠿** handle up or down.
+3. Sections move within the page; columns move within their section. The new order is saved as a draft at once. Close the editor (**✕**) to see it on the page.
 4. Publish when you are ready.
 
-![The ↑ and ↓ buttons beside each name in the outline](../public/admin-help/outline-reorder.webp)
-
-You can also move sections on the page itself: see [Editing from the page itself](#editing-from-the-page-itself).
+You can also move sections on the page itself with their **⠿ Move** handle: see [Editing from the page itself](#editing-from-the-page-itself).
 
 ### How to add a section
 
-1. Open the page's workspace and choose **+ Add section** under the outline.
+1. Open the page, choose **✎ Page and sections**, then **+ Add section** under the list.
 2. In **Templates**, choose a layout: Text Only, Media Only, Dual Column (text left or right), Three, Four or Five Column, Dual Row (text top or bottom), or Header Section.
 3. Fill in what the layout asks for: the text in the editor and, for a layout with a picture, the **Media**.
 4. Choose **Generate Columns**. The new columns appear below.
 5. Check the columns. Set the section's name, its **Section group** if it belongs with others, and its order. For two columns, **Div Ratio** sets their widths (for example 50:50 or 7:5); choose **Apply Ratio** to see it.
-6. Choose **Save Section**. You return to the workspace.
+6. Choose **Save Section** (tick **Publish** to publish it at once). The editor closes and the page shows the new section, at the end.
 7. Publish when you are ready.
 
 **Cancel** removes the new, empty section.
-
-![+ Add section under the outline](../public/admin-help/add-section-button.webp)
 
 ![Choose a layout in Templates and fill in its text and picture](../public/admin-help/template-filled.webp)
 
@@ -244,16 +220,14 @@ You can also move sections on the page itself: see [Editing from the page itself
 
 ### How to edit a section
 
-1. Open the page's workspace and click the section's name (bold) in the outline, or click the section in the preview.
-2. The panel shows the section: **Enabled**, **Section name**, **Section group** and its **Columns**.
+1. Open the page and point at the section: choose **✎ Edit** on its handle (top left), or right-click the space above or below its content and choose **Edit section**.
+2. The editor shows the section: **Enabled**, **Section name**, **Section group** and its **Columns** (click one to edit it).
 3. Change what you need and choose **Save section**.
 
-![A section in the panel: Enabled, name, group and its columns](../public/admin-help/section-panel.webp)
-
-Further down the panel:
+Further down:
 
 - **+ Add column** adds an empty text column at the end.
-- **Edit section layout** opens the classic section editor (name, order and column widths).
+- **Edit section layout** opens the section's layout: name, order, column widths and every column together.
 - **Duplicate**: copy the section, or its whole group, to the end of the page (see [Section groups and duplication](#section-groups-and-duplication)).
 - **Delete section** removes it and its columns.
 
@@ -266,7 +240,7 @@ Further down the panel:
    - **Section Group**: the name of the page's set of sections, such as `about-us`. Use a new name for a new page.
    - **Page Access**: leave empty for everyone.
 3. Choose **Save Page**.
-4. Open the new page from the Pages list and use **+ Add section** (see above) to fill it.
+4. Open the new page from the Pages list and use **✎ Page and sections**, then **+ Add section** (see above), to fill it.
 5. To let visitors find it, add it to the header menu or footer (see [Menus](#menus)).
 6. Publish the page with its sections and columns.
 
@@ -274,7 +248,7 @@ Further down the panel:
 
 ### Section ordering
 
-Sections have order numbers. Moving them in the outline numbers them 10, 20, 30 and so on. The classic editor's **Renumber Sections** does the same for the whole page. Grouped sections stay together when duplicated.
+Sections have order numbers. Moving them numbers them 10, 20, 30 and so on. Grouped sections stay together when duplicated.
 
 ## Editing from the page itself
 
@@ -296,13 +270,13 @@ Save Changes and Cancel only touch what you changed after choosing Edit Page. Ch
 ### How to open the right editor with a right-click
 
 1. While editing, right-click the part of the page you want to change.
-2. Choose **Edit** in the small menu. The matching editor opens in a new tab:
+2. Choose **Edit** in the small menu. The matching editor opens over the page:
    - on a **picture**: the media library, with that picture selected;
-   - on a **column's** text or the space beside it: that column in the page workspace;
-   - on the **space above or below a section's content**: that section in the page workspace;
-   - anywhere else, such as **beside the buttons**: the page workspace.
-3. Make the change there and save it.
-4. Come back to the page's tab: it reloads and shows what you saved.
+   - on a **column's** text or the space beside it: that column;
+   - on the **space above or below a section's content**: that section;
+   - anywhere else, such as **beside the buttons**: the page's settings and its sections.
+3. Make the change and save it (tick **Publish** to publish it at once). The editor closes and the page reloads, where you were, to show what you saved.
+4. **Cancel** or **✕** closes the editor without saving.
 
 On a section, the menu also offers **Duplicate section…** and, for a section in a group, **Duplicate group…** (see [Duplicating from the page itself](#duplicating-from-the-page-itself)).
 
@@ -314,7 +288,7 @@ Hold **Shift** while right-clicking to get the browser's own menu.
 
 ### How to move a section on the page
 
-1. While editing, point at the section. A small handle, **⠿ Move ↑ ↓**, appears in its top-left corner.
+1. While editing, point at the section. A small handle, **✎ Edit ⠿ Move ↑ ↓**, appears in its top-left corner.
 2. Drag **⠿ Move** above or below another section, or choose **↑** or **↓** to move it one place.
 3. The new order is saved as a draft at once and the page reloads to show it.
 4. Choose **Save Changes** to publish it.
@@ -327,7 +301,7 @@ Links to the admin in the site's header and footer open it in a new tab.
 
 ## Sections
 
-Sections are normally edited from the page workspace (see [How to edit a section](#how-to-edit-a-section)). The **Sections** list under Page parts shows every section of every page, to find one by name.
+Sections are normally edited on the page itself (see [How to edit a section](#how-to-edit-a-section)). The **Sections** list under Page parts shows every section of every page, to find one by name.
 
 ![The Sections list](../public/admin-help/sections-list.webp)
 
@@ -337,22 +311,21 @@ Give sections that belong together the same **Section group** name. Leave it emp
 
 #### How to duplicate a section
 
-1. Open the page's workspace and click the section's name in the outline.
-2. In the panel, under **Duplicate**, type the **Name for the copy of this section** (it starts as the name with "-copy").
-3. Choose **Duplicate section**. The copy, with all its columns, is added at the end of the page and opens in the panel.
+1. Open the section's editor (its **✎ Edit** button on the page).
+2. Under **Duplicate**, type the **Name for the copy of this section** (it starts as the name with "-copy").
+3. Choose **Duplicate section**. The copy, with all its columns, is added at the end of the page, and the page reloads at it.
 4. Move it where you want it and publish.
 
 The copy is not in any group. Its columns are named after it (a copy of "roses" called "tulips" has the column "tulips_text").
 
 #### How to duplicate a whole group
 
-1. Click any section of the group.
+1. Open the editor of any section of the group.
 2. Under **Duplicate**, type the **Name for a copy of the whole group**. It becomes the new group's name and goes in front of every section's name: copying the group "amazon" as "google" makes "google-amazon" and "google-amazon-description".
 3. Choose **Duplicate group**. All the group's sections and columns are copied, in the same order, to the end of the page.
 
 The copies' **Show More** buttons open their own hidden parts, not the original's.
 
-![Duplicate in the section panel, with the group names under it](../public/admin-help/duplicate-panel.webp)
 
 #### How to rename a group and its sections
 
@@ -370,9 +343,9 @@ While editing a page on the site (**Edit Page**), right-click a section and choo
 
 ## Columns
 
-Columns are normally edited in the panel of the [page workspace](#the-page-workspace). The **Columns** list under Page parts shows every column with a small preview and can open the classic column editor, which has the same fields on one long form.
+Columns are normally edited on the page itself, in the [page editor](#the-page-editor). The **Columns** list under Page parts shows every column with a small preview and can open a column editor that has the same fields on one long form.
 
-**Moving a column to another section.** In the classic column editor, **Section this column belongs to** moves the column into the section you choose; it does not rename anything. While a move is set, a yellow note says where the column will go (with **Keep it in …** to undo it), and **Save Column** asks before moving it. To rename a section, change its **Section name** in the section's panel in the page workspace (or in the classic section editor); its columns stay in it. (In the page workspace a column's section cannot be changed.)
+**Moving a column to another section.** In the column editor opened from the **Columns** list, **Section this column belongs to** moves the column into the section you choose; it does not rename anything. While a move is set, a yellow note says where the column will go (with **Keep it in …** to undo it), and **Save Column** asks before moving it. To rename a section, change its **Section name** in the section's editor; its columns stay in it. (In the editor over the page a column's section cannot be changed.)
 
 ![The Columns list](../public/admin-help/columns-list.webp)
 

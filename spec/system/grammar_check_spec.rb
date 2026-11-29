@@ -27,18 +27,18 @@ RSpec.describe 'Check spelling and grammar in the editor', type: :system do
     end
   end
 
-  def editor_text = first('.workspace-panel .ql-editor').text
+  def editor_text = first('.page-editor .ql-editor').text
 
   it 'underlines the problems, fixes one with a click, and saves the fixed text' do
-    visit admin_page_workspace_path(page_record, cell: column.id)
-    within('.workspace-panel') { click_button 'Check spelling and grammar' }
+    visit admin_page_editor_path(page_record, cell: column.id)
+    within('.page-editor') { click_button 'Check spelling and grammar' }
     expect(page).to have_css('.grammar-problem', count: 2)
     expect(page).to have_css('.grammar-mark.is-spelling', count: 1)
     expect(page).to have_css('.grammar-mark.is-grammar', minimum: 1)
     # Each underline sits just under its word.
     gap = page.evaluate_script(<<~JS)
       (() => {
-        const editor = document.querySelector('.workspace-panel .ql-editor');
+        const editor = document.querySelector('.page-editor .ql-editor');
         const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT); let node, word = null;
         while ((node = walker.nextNode())) { const at = node.nodeValue.indexOf('grwo'); if (at >= 0) { const range = document.createRange(); range.setStart(node, at); range.setEnd(node, at + 4); word = range.getBoundingClientRect(); } }
         const mark = document.querySelector('.grammar-mark.is-spelling').getBoundingClientRect();
@@ -62,10 +62,10 @@ RSpec.describe 'Check spelling and grammar in the editor', type: :system do
   end
 
   it 'clears the results when the text is typed in after a check' do
-    visit admin_page_workspace_path(page_record, cell: column.id)
-    within('.workspace-panel') { click_button 'Check spelling and grammar' }
+    visit admin_page_editor_path(page_record, cell: column.id)
+    within('.page-editor') { click_button 'Check spelling and grammar' }
     expect(page).to have_css('.grammar-problem', count: 2)
-    first('.workspace-panel .ql-editor').send_keys(:end, ' More.')
+    first('.page-editor .ql-editor').send_keys(:end, ' More.')
     expect(page).to have_css('.grammar-check-status', text: 'The text changed')
     expect(page).to have_no_css('.grammar-problem')
     expect(page).to have_no_css('.grammar-mark')

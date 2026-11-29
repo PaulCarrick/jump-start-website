@@ -17,7 +17,10 @@ class PagesController < ApplicationController
   def load_page
     return if params[:id].present? && params[:id] =~ /^favicon.*$/
 
-    @page = Page.enabled.by_page_name(params[:id]).first
+    # A hidden (disabled) page is still shown to an administrator editing it,
+    # so it can be changed and switched back on.
+    pages = @application_user&.admin? && params[:editing].present? ? Page.all : Page.enabled
+    @page = pages.by_page_name(params[:id]).first
 
     if @page.present?
       set_title("#{@site_information.site_name} - #{@page.title}")

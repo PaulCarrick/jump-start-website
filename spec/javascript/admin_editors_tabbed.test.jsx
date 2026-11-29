@@ -21,7 +21,7 @@ const shown = element => element.closest('[hidden]') === null;
 
 const cell = { id: 4, cell_name: 'intro', section_name: 'garden', content: '<p>Hello</p>', image: null, formatting: {}, enabled: true };
 
-describe('the column editor in the page workspace', () => {
+describe('the column editor in the page editor', () => {
   it('groups the fields into Content, Image, Layout and Advanced tabs', () => {
     render(<CellEditor cell={cell} editorOptions={{ tabbed: true }} />);
     expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Content', 'Media', 'Layout', 'Advanced']);

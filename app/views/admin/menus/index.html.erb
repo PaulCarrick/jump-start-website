@@ -66,6 +66,7 @@
           <div class="admin-form-actions">
             <%= link_to("Cancel", menus_path.call, class: "btn btn-secondary", target: "_self") %>
             <%= form.submit "Add item", class: "btn btn-primary" %>
+            <%= render "shared/publish_checkbox" %>
           </div>
         <% end %>
       <% elsif @selected %>
@@ -85,6 +86,7 @@
           <div class="admin-form-actions">
             <%= link_to("Close", menus_path.call, class: "btn btn-secondary", target: "_self") %>
             <%= form.submit "Save item", class: "btn btn-primary", disabled: read_only %>
+            <%= render "shared/publish_checkbox" %>
           </div>
         <% end %>
         <% if can_change && !@selected.admin_navigation_read_only? %>

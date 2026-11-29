@@ -97,7 +97,7 @@ class Section < ApplicationRecord
     end
   end
 
-  # Renames a group and its sections together (from the page workspace or
+  # Renames a group and its sections together (from the section's editor or
   # after duplicating). +names+ maps section ids to their new names.
   def self.rename_group!(page_id:, group:, new_group:, names:)
     transaction do

@@ -52,6 +52,14 @@ module AdminNavigationHelper
   end
 
   # Publishing is for administrators on databases with draft support.
+  # Whether this admin screen is shown inside the page editor's overlay
+  # (an iframe on the page; page_editing_controller.js). There it has no top
+  # bar or sidebar, only its content. Browsers say so in Sec-Fetch-Dest, so
+  # every link and form inside the overlay keeps it without a parameter.
+  def admin_overlay?
+    request.headers["Sec-Fetch-Dest"] == "iframe" || params[:overlay].present?
+  end
+
   def admin_can_publish?
     @application_user&.admin? && User.columns_hash.key?("validity")
   end
@@ -90,7 +98,7 @@ module AdminNavigationHelper
   # contact messages) or has been deleted.
   def admin_record_edit_path(record)
     return if record.temporal_deleted?
-    return admin_page_workspace_path(record.id) if record.is_a?(Page)
+    return edit_admin_page_path(record.id) if record.is_a?(Page)
 
     route = "edit_admin_#{record.class.model_name.singular}_path"
     respond_to?(route) ? public_send(route, record.id) : nil

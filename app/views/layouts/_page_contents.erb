@@ -32,7 +32,9 @@
   <div class="<%= 'page-editing' if page_editing %>"
        <% if page_editing %>
        data-controller="page-editing"
-       data-page-editing-workspace-value="<%= admin_page_workspace_path(@page) %>"
+       data-page-editing-editor-value="<%= admin_page_editor_path(@page) %>"
+       <% open_editor = params[:edit_cell].present? ? { cell: params[:edit_cell].to_i } : (params[:edit_section].present? ? { section: params[:edit_section].to_i } : nil) %>
+       <% if open_editor %>data-page-editing-open-value="<%= admin_page_editor_path(@page, open_editor) %>"<% end %>
        data-page-editing-image-value="<%= admin_locate_image_file_path %>"
        data-page-editing-sections-value="<%= admin_page_editing_sections_path(@page) %>"
        data-page-editing-duplicate-value="<%= admin_duplicate_page_section_path(page_id: @page.id, id: "SECTION_ID") %>"
@@ -88,7 +90,11 @@
                       form: { class: "d-inline", data: { turbo: false } },
                       onclick: (waiting.positive? ? "return confirm('Discard the #{waiting == 1 ? 'change' : "#{waiting} changes"} made since you started editing?');" : nil),
                       title: "Discard the changes made since you started editing" %>
-        <span class="page-edit-hint">Right-click a picture, a column, the space around a section, or here to edit it.</span>
+        <button type="button" class="btn btn-outline-primary" data-action="page-editing#editPage"
+                title="The page's title, address and access, every section and column (hidden ones too), and + Add section">
+          ✎ Page and sections
+        </button>
+        <span class="page-edit-hint">Right-click a picture, a column or the space around a section to edit it. The editor opens over the page.</span>
         <% if others.positive? %>
           <span class="page-edit-hint">
             <%= others == 1 ? "1 other change is" : "#{others} other changes are" %> waiting from before; Save and Cancel leave

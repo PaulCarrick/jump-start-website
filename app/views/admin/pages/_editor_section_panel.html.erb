@@ -1,12 +1,12 @@
-<%# The workspace panel for one section. %>
-<div class="workspace-panel-heading">
-  <%= link_to("← Page", workspace.call, class: "workspace-back", target: "_self") %>
+<%# The page editor for one section. %>
+<div class="page-editor-panel-heading">
+  <%= link_to("← Page", admin_page_editor_path(page_record), class: "page-editor-back", target: "_self") %>
   <h2 class="admin-panel-title">Section: <%= section.section_name %></h2>
   <p class="form-text"><%= admin_status_badge(section) %></p>
 </div>
 
 <%= form_with(model: section, scope: :section, url: admin_section_path(section), method: :patch, local: true, data: { turbo: false }) do |form| %>
-  <%= hidden_field_tag :return_url, workspace.call(section: section.id) %>
+  <%= hidden_field_tag :return_url, admin_page_editor_done_path(page_record) %>
   <fieldset <%= "disabled" unless can_change %>>
     <%= render "shared/enabled_switch", form: form %>
     <div class="mb-3">
@@ -22,7 +22,9 @@
     </div>
   </fieldset>
   <div class="admin-form-actions">
+    <%= link_to("Cancel", admin_page_editor_done_path(page_record, canceled: 1), class: "btn btn-secondary", target: "_self") %>
     <%= form.submit "Save section", class: "btn btn-primary", disabled: !can_change %>
+    <%= render "shared/publish_checkbox" %>
   </div>
 <% end %>
 
@@ -30,9 +32,9 @@
 <% if section.cells.empty? %>
   <p class="form-text">No columns.</p>
 <% else %>
-  <ol class="workspace-column-list">
+  <ol class="page-editor-column-list">
     <% section.cells.each do |cell| %>
-      <li><%= link_to(workspace_cell_label(cell), workspace.call(cell: cell.id), target: "_self") %></li>
+      <li><%= link_to(editor_cell_label(cell), admin_page_editor_path(page_record, cell: cell.id), target: "_self") %></li>
     <% end %>
   </ol>
 <% end %>
@@ -40,16 +42,15 @@
 <div class="admin-media-more">
   <% if can_change %>
     <%= button_to("+ Add column", admin_page_section_columns_path(page_record, section.id), method: :post,
-                  params: (params[:full].present? ? { full: 1 } : {}),
                   class: "btn btn-outline-primary btn-sm", form: { data: { turbo: false } }) %>
   <% end %>
   <%= link_to("Edit section layout", edit_admin_section_path(section,
-                                                               return_url:             workspace.call(section: section.id),
-                                                               cancel_url:             workspace.call(section: section.id),
+                                                               return_url:             admin_page_editor_done_path(page_record),
+                                                               cancel_url:             admin_page_editor_path(page_record, section: section.id),
                                                                read_only_content_type: true,
                                                                new_section:            false),
               class: "btn btn-light btn-sm", target: "_self",
-              title: "The classic section editor: name, order, column widths and every column together") %>
+              title: "Name, order, column widths and every column together") %>
 </div>
 
 <% group_members = section.section_group.present? ? Section.where(page_id: page_record.id, section_group: section.section_group).order(Section.arel_table[:section_order].asc.nulls_last, :id).to_a : [] %>
@@ -58,12 +59,10 @@
   <h3 class="admin-tab-section">Duplicate</h3>
   <p class="form-text">The copy goes at the end of the page, with its columns. You can change the names afterwards.</p>
   <%= form_with(url: admin_duplicate_page_section_path(page_id: page_record.id, id: section.id), method: :post, local: true,
-                class: "workspace-duplicate", data: { turbo: false }) do %>
-    <%= hidden_field_tag :workspace, 1 %>
-    <%= hidden_field_tag :full, 1, id: nil if params[:full].present? %>
+                class: "page-editor-duplicate", data: { turbo: false }) do %>
     <%= hidden_field_tag :group, 0, id: "duplicate-section-group-#{section.id}" %>
     <label class="form-label" for="duplicate-section-name-<%= section.id %>">Name for the copy of this section</label>
-    <div class="workspace-duplicate-row">
+    <div class="page-editor-duplicate-row">
       <%= text_field_tag :section_name, "#{section.section_name}-copy", id: "duplicate-section-name-#{section.id}", class: "form-control",
                          required: true, pattern: name_pattern, title: "Letters, numbers, spaces, dots, dashes and underscores" %>
       <%= submit_tag "Duplicate section", class: "btn btn-outline-primary btn-sm" %>
@@ -71,12 +70,10 @@
   <% end %>
   <% if group_members.size > 0 %>
     <%= form_with(url: admin_duplicate_page_section_path(page_id: page_record.id, id: section.id), method: :post, local: true,
-                  class: "workspace-duplicate", data: { turbo: false }) do %>
-      <%= hidden_field_tag :workspace, 1 %>
-      <%= hidden_field_tag :full, 1, id: nil if params[:full].present? %>
+                  class: "page-editor-duplicate", data: { turbo: false }) do %>
       <%= hidden_field_tag :group, 1, id: "duplicate-group-flag-#{section.id}" %>
       <label class="form-label" for="duplicate-group-name-<%= section.id %>">Name for a copy of the whole group (<%= pluralize(group_members.size, "section") %>)</label>
-      <div class="workspace-duplicate-row">
+      <div class="page-editor-duplicate-row">
         <%= text_field_tag :section_name, "#{section.section_group}-copy", id: "duplicate-group-name-#{section.id}", class: "form-control",
                            required: true, pattern: name_pattern, title: "Letters, numbers, spaces, dots, dashes and underscores" %>
         <%= submit_tag "Duplicate group", class: "btn btn-outline-primary btn-sm" %>
@@ -85,10 +82,9 @@
     <% end %>
 
     <h3 class="admin-tab-section">Group names</h3>
-    <%= form_with(url: admin_rename_page_section_group_path(page_record), method: :patch, local: true, class: "workspace-group-names", data: { turbo: false }) do %>
+    <%= form_with(url: admin_rename_page_section_group_path(page_record), method: :patch, local: true, class: "page-editor-group-names", data: { turbo: false }) do %>
       <%= hidden_field_tag :group, section.section_group %>
       <%= hidden_field_tag :section_id, section.id %>
-      <%= hidden_field_tag :full, 1, id: nil if params[:full].present? %>
       <label class="form-label" for="rename-group-<%= section.id %>">Group</label>
       <%= text_field_tag :new_group, section.section_group, id: "rename-group-#{section.id}", class: "form-control mb-2",
                          required: true, pattern: name_pattern, title: "Letters, numbers, spaces, dots, dashes and underscores" %>
@@ -98,15 +94,16 @@
                            required: true, pattern: name_pattern, title: "Letters, numbers, spaces, dots, dashes and underscores" %>
       <% end %>
       <%= submit_tag "Save names", class: "btn btn-primary btn-sm" %>
+      <%= render "shared/publish_checkbox" %>
     <% end %>
   <% end %>
 <% end %>
 
 <% if can_change %>
-  <div class="admin-panel-danger workspace-section-actions">
+  <div class="admin-panel-danger page-editor-section-actions">
     <%= button_to("Delete section", admin_delete_section_path(section),
                   method:  :delete,
-                  params:  { return_url: workspace.call },
+                  params:  { return_url: admin_page_editor_done_path(page_record) },
                   class:   "btn btn-outline-danger btn-sm",
                   form:    { data: { turbo: false } },
                   onclick: "return confirm('Delete this section and its columns?');") %>

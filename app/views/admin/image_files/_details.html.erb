@@ -73,6 +73,7 @@
   <div class="admin-form-actions">
     <%= link_to("Close", library_path.call, class: "btn btn-secondary", target: "_self") %>
     <%= form.submit "Save", class: "btn btn-primary", disabled: !can_change %>
+    <%= render "shared/publish_checkbox" %>
   </div>
 <% end %>
 

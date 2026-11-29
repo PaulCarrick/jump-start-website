@@ -5,11 +5,11 @@ RSpec.describe "Duplicate a page section", type: :request do
   let!(:cell) { create(:cell, section: section) }
   let(:path) { admin_duplicate_page_section_path(page_id: section.page_id, id: section.id) }
 
-  it "copies a section for an administrator and returns to its page editor" do
+  it "copies a section for an administrator and closes the editor overlay" do
     sign_in create(:user, access: "super")
     expect { post path, params: { section_name: "New details" } }.to change(Section, :count).by(1).and change(Cell, :count).by(1)
     expect(response).to have_http_status(:see_other)
-    expect(response).to redirect_to(edit_admin_page_path(section.page, section_name: "New details"))
+    expect(response).to redirect_to(admin_page_editor_done_path(section.page))
   end
 
   it "requires login" do
@@ -35,7 +35,7 @@ RSpec.describe "Duplicate a page section", type: :request do
   it "rejects a blank section name without creating records" do
     sign_in create(:user, access: "super")
     expect { post path, params: { section_name: "  " } }.not_to change { [ Section.count, Cell.count ] }
-    expect(response).to redirect_to(edit_admin_page_path(section.page))
+    expect(response).to redirect_to(admin_page_editor_path(section.page, section: section.id))
     expect(flash[:alert]).to include("enter a name")
   end
 
@@ -55,7 +55,7 @@ RSpec.describe "Duplicate a page section", type: :request do
     expect { post path, params: { section_name: "New details group" } }
       .to change(Section, :count).by(2).and change(Cell, :count).by(2)
     copies = Section.where(page_id: section.page_id, section_group: "New details group").order(:section_order)
-    expect(response).to redirect_to(edit_admin_page_path(section.page, section_name: copies.first.section_name))
+    expect(response).to redirect_to(admin_page_editor_done_path(section.page))
     expect(flash[:notice]).to start_with("Group duplicated as New details group")
     expect(copies.pluck(:section_order)).to eq([ 20, 30 ])
     expect(copies.pluck(:section_name)).to eq([ "New details group-Details", "New details group-#{sibling.section_name}" ])
@@ -78,23 +78,22 @@ RSpec.describe "Duplicate a page section", type: :request do
     expect(response.parsed_body["error"]).to include("already a group")
   end
 
-  it "returns to the copy in the page workspace" do
+  it "stays in the section's editor when the copy cannot be made" do
     sign_in create(:user, access: "super")
-    post path, params: { section_name: "Workspace copy", workspace: 1 }
-    copy = Section.find_by!(section_name: "Workspace copy")
-    expect(response).to redirect_to(admin_page_workspace_path(section.page, section: copy.id))
-    post path, params: { section_name: "Workspace copy", workspace: 1 }
-    expect(response).to redirect_to(admin_page_workspace_path(section.page, section: section.id))
+    post path, params: { section_name: "Editor copy" }
+    expect(Section.find_by(section_name: "Editor copy")).to be_present
+    post path, params: { section_name: "Editor copy" }
+    expect(response).to redirect_to(admin_page_editor_path(section.page, section: section.id))
     expect(flash[:alert]).to include("already used")
   end
 
-  it "renames a group and its sections together from the workspace" do
+  it "renames a group and its sections together from the section's editor" do
     sign_in create(:user, access: "super")
     section.update!(section_group: "team")
     other = create(:section, page: section.page, section_group: "team", section_name: "Members")
     patch admin_rename_page_section_group_path(section.page),
           params: { group: "team", new_group: "staff", section_id: section.id, names: { section.id => "staff-details", other.id => "staff-members" } }
-    expect(response).to redirect_to(admin_page_workspace_path(section.page, section: section.id))
+    expect(response).to redirect_to(admin_page_editor_done_path(section.page))
     expect(Section.where(section_group: "staff").order(:id).pluck(:section_name)).to eq(%w[staff-details staff-members])
 
     sign_in create(:user, access: "read_only")

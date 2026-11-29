@@ -1,0 +1,86 @@
+<!-- app/views/admin/pages/editor.html.erb -->
+<%# The page editor, shown in the overlay over the page (page_editing_controller.js):
+    the chosen column, the chosen section, or the page's own settings with its
+    outline. Saving, deleting or cancelling goes to editor_done, which closes
+    the overlay. %>
+<%
+  page_record = controller.get_item
+  can_change = @application_user&.admin?
+%>
+<%= render layout: "layouts/admin_page" do %>
+  <div class="page-editor">
+    <% if @selected_cell %>
+      <%= render "editor_cell_panel", page_record: page_record, section: @selected_section, cell: @selected_cell, can_change: can_change %>
+    <% elsif @selected_section %>
+      <%= render "editor_section_panel", page_record: page_record, section: @selected_section, can_change: can_change %>
+    <% else %>
+      <div class="page-editor-panel-heading">
+        <h2 class="admin-panel-title">Page: <%= page_record.title.presence || page_record.name %></h2>
+        <p class="form-text">/<%= page_record.name %> <%= admin_status_badge(page_record) %></p>
+      </div>
+
+      <%= form_with(model: page_record, url: admin_page_path(page_record), method: :patch, local: true, data: { turbo: false }, class: "page-editor-page-form") do |form| %>
+        <%= hidden_field_tag :return_url, admin_page_editor_done_path(page_record) %>
+        <%= render "page_fields", form: form, page_record: page_record, can_change: can_change %>
+        <div class="admin-form-actions">
+          <%= link_to("Cancel", admin_page_editor_done_path(page_record, canceled: 1), class: "btn btn-secondary", target: "_self") %>
+          <%= form.submit "Save Page", class: "btn btn-primary", disabled: !can_change %>
+          <%= render "shared/publish_checkbox" %>
+        </div>
+      <% end %>
+
+      <%# Outline: every section (hidden ones too) and its columns, in page order. %>
+      <nav class="page-editor-outline" aria-label="Sections and columns"
+           data-controller="page-outline"
+           data-page-outline-url-value="<%= admin_page_order_path(page_record) %>"
+           data-page-outline-enabled-value="<%= can_change %>">
+        <h3 class="admin-tab-section">Sections and columns</h3>
+        <p class="form-text">Click a name to edit it. Drag ⠿ or use ↑ ↓ to reorder sections, and columns within a section.</p>
+        <% if @sections.empty? %>
+          <p class="form-text">This page has no sections yet.</p>
+        <% end %>
+        <ol class="outline-sections" data-page-outline-target="sections">
+          <% @sections.each do |section| %>
+            <li class="outline-section" data-id="<%= section.id %>">
+              <div class="outline-row">
+                <% if can_change %><span class="outline-handle" draggable="true" title="Drag to move" aria-hidden="true">⠿</span><% end %>
+                <%= link_to(section.section_name, admin_page_editor_path(page_record, section: section.id), class: "outline-label", target: "_self") %>
+                <% if section.section_group.present? %><span class="admin-badge admin-badge-hidden" title="Section group"><%= section.section_group %></span><% end %>
+                <% unless section.enabled %><span class="admin-badge admin-badge-hidden">Hidden</span><% end %>
+                <% if can_change %>
+                  <span class="outline-moves">
+                    <button type="button" class="btn btn-sm btn-light" data-action="page-outline#up" title="Move section <%= section.section_name %> up" aria-label="Move section <%= section.section_name %> up">↑</button>
+                    <button type="button" class="btn btn-sm btn-light" data-action="page-outline#down" title="Move section <%= section.section_name %> down" aria-label="Move section <%= section.section_name %> down">↓</button>
+                  </span>
+                <% end %>
+              </div>
+              <ol class="outline-cells">
+                <% section.cells.each do |cell| %>
+                  <li class="outline-cell" data-id="<%= cell.id %>">
+                    <div class="outline-row">
+                      <% if can_change %><span class="outline-handle" draggable="true" title="Drag to move" aria-hidden="true">⠿</span><% end %>
+                      <%= link_to(editor_cell_label(cell), admin_page_editor_path(page_record, cell: cell.id), class: "outline-label outline-cell-label", target: "_self") %>
+                      <% unless cell.enabled %><span class="admin-badge admin-badge-hidden">Hidden</span><% end %>
+                      <% if can_change %>
+                        <span class="outline-moves">
+                          <button type="button" class="btn btn-sm btn-light" data-action="page-outline#up" title="Move column <%= cell.cell_name %> up" aria-label="Move column <%= cell.cell_name %> up">↑</button>
+                          <button type="button" class="btn btn-sm btn-light" data-action="page-outline#down" title="Move column <%= cell.cell_name %> down" aria-label="Move column <%= cell.cell_name %> down">↓</button>
+                        </span>
+                      <% end %>
+                    </div>
+                  </li>
+                <% end %>
+              </ol>
+            </li>
+          <% end %>
+        </ol>
+        <p class="admin-menu-status" role="status" aria-live="polite" data-page-outline-target="status"></p>
+        <% if can_change %>
+          <%= link_to("+ Add section",
+                      admin_add_section_to_existing_page_path(page_record, new_section: true, read_only_content_type: true),
+                      class: "btn btn-outline-primary btn-sm", target: "_self") %>
+        <% end %>
+      </nav>
+    <% end %>
+  </div>
+<% end %>

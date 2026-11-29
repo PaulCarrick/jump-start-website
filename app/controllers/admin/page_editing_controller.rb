@@ -1,10 +1,11 @@
 # app/controllers/admin/page_editing_controller.rb
 
 # Editing a page from the public site. "Edit Page" starts an editing session:
-# the page is shown with its drafts and right-clicking it opens the editors.
+# the page is shown with its drafts, and right-clicking a part of it (or its
+# ✎ Edit button) opens that part's editor in an overlay over the page.
 # "Save Changes" publishes, and "Cancel" discards, the drafts made since the
 # session started; drafts made before it, or elsewhere earlier, are left as
-# they are.
+# they are. (Each editor's own "Publish" box publishes just that save.)
 class Admin::PageEditingController < ApplicationController
   before_action :authenticate_user!
   before_action :require_administrator
@@ -19,9 +20,17 @@ class Admin::PageEditingController < ApplicationController
     Publishing.pending.select { |draft| draft.updated_at && draft.updated_at >= started_at }
   end
 
+  # Starts an editing session for the page, unless one is already open for it.
+  def self.start_session(session, page)
+    value = session[SESSION_KEY]
+    return if value.is_a?(Hash) && value["page_id"].to_i == page.id
+
+    session[SESSION_KEY] = { "page_id" => page.id, "started_at" => Time.current.iso8601(6) }
+  end
+
   # Starts editing, or carries on with this page's session if one is open.
   def start
-    session[SESSION_KEY] = { "page_id" => @page.id, "started_at" => Time.current.iso8601(6) } unless editing_session
+    self.class.start_session(session, @page)
     redirect_to page_path(@page.name, preview: "draft", editing: 1), status: :see_other
   end
 

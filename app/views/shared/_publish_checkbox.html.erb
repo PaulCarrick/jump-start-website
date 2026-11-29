@@ -1,0 +1,10 @@
+<%# "Publish" beside an editor's Save: ticked, the save is also published, so
+    the change is on the site at once. Unticked (the default), it stays a
+    draft for Review and publish. Shown only to those who may publish. %>
+<% if admin_can_publish? %>
+  <% checkbox_id = local_assigns[:id] || "publish-#{SecureRandom.hex(4)}" %>
+  <span class="form-check form-check-inline publish-on-save" title="Publish this change as soon as it is saved">
+    <%= check_box_tag :publish, "1", false, id: checkbox_id, class: "form-check-input", form: local_assigns[:form_id] %>
+    <%= label_tag checkbox_id, "Publish", class: "form-check-label" %>
+  </span>
+<% end %>

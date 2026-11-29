@@ -1,6 +1,13 @@
 <!-- app/views/layouts/_admin_page.erb -->
 <%# The admin's own frame: top bar, grouped sidebar and content. It does not use
     the public site's header and footer (docs/admin-redesign-plan.md, stage 1). %>
+<% if admin_overlay? %>
+  <%# In the page editor's overlay: the content alone (the overlay has its own close button). %>
+  <main class="admin-main admin-overlay-main">
+    <%= render 'shared/flash_error' %>
+    <%= yield %>
+  </main>
+<% else %>
 <div class="admin-shell">
   <header class="admin-topbar">
     <button class="admin-menu-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#admin-sidebar"
@@ -61,3 +68,4 @@
     </main>
   </div>
 </div>
+<% end %>

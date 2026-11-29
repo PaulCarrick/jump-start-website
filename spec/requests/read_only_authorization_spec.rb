@@ -11,7 +11,9 @@ RSpec.describe 'Read-only write protection', type: :request do
   before { sign_in reader }
 
   it 'blocks section deletion through a crafted editor cancellation URL' do
-    get edit_admin_page_path(page), params: { canceled: 'true', new_section: 'true', section_id: section.id }
+    get admin_page_editor_done_path(page), params: { canceled: 'true', new_section: 'true', section_id: section.id }
+    expect(response).to have_http_status(:forbidden)
+    get admin_page_editor_path(page), params: { canceled: 'true', new_section: 'true', section_id: section.id }
     expect(response).to have_http_status(:forbidden)
     expect(Section.unscoped.where(id: section.id)).to exist
   end
@@ -43,7 +45,7 @@ RSpec.describe 'Read-only write protection', type: :request do
   end
 
   it 'still permits read-only users to view editors and public blog content' do
-    get edit_admin_page_path(page)
+    get admin_page_editor_path(page)
     expect(response).to have_http_status(:ok)
     get "/api/v1/blog_posts/#{blog.id}"
     expect(response).to have_http_status(:ok)

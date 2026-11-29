@@ -8,12 +8,13 @@ RSpec.describe 'Enabled switches', type: :system do
 
   it 'saves the Rails page switch and keeps a disabled page editable' do
     record = create(:page)
-    visit edit_admin_page_path(record)
+    visit admin_page_editor_path(record)
     uncheck 'Enabled'
     click_button 'Save Page'
-    expect(page).to have_current_path(admin_pages_path, ignore_query: true)
+    expect(page).to have_current_path(page_path(record.name), ignore_query: true)
     expect(record.class.find(record.id).enabled).to be(false)
-    visit edit_admin_page_path(record)
+    expect(page).to have_button(text: /Save Changes/)
+    visit admin_page_editor_path(record)
     expect(page).to have_unchecked_field('Enabled')
   end
 

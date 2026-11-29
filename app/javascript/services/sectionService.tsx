@@ -91,6 +91,7 @@ export function newSection(params: Partial<Section> = {}): Section {
 export function createSection(
   section: Section,
   setError: SetErrorCallback | null = null,
+  publish: boolean = false,
 ): Section | null {
   const sectionWithNestedCells = {
     ...section,
@@ -103,12 +104,14 @@ export function createSection(
 
   return sendRequest("/api/v1/sections/", setError, "POST", {
     section: sectionWithNestedCells,
+    publish,
   });
 }
 
 export function updateSection(
   section: Section,
   setError: SetErrorCallback | null = null,
+  publish: boolean = false,
 ): Section | null {
   if (!section.id) {
     console.error("Error: Section ID is required for updating.");
@@ -126,6 +129,7 @@ export function updateSection(
 
   return sendRequest(`/api/v1/sections/${section.id}`, setError, "PATCH", {
     section: sectionWithNestedCells,
+    publish,
   });
 }
 

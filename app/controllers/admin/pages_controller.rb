@@ -41,15 +41,25 @@ class Admin::PagesController < Admin::AbstractAdminController
     super
   end
 
+  # Pages are edited on the page itself: this opens the page in editing mode
+  # (starting an editing session, see Admin::PageEditingController), where
+  # each part opens its editor in an overlay. With section= or cell=, that
+  # part's editor opens at once.
   def edit
-    remove_cancelled_new_section
-    super
+    set_item
+    raise ActiveRecord::RecordNotFound, "Page not found." unless get_item
+
+    Admin::PageEditingController.start_session(session, get_item)
+    # section= or cell= opens that part's editor over the page straight away.
+    open_editor = params.permit(:section, :cell).to_h.transform_values(&:to_i).select { |_key, value| value.positive? }.transform_keys { |key| "edit_#{key}" }
+    redirect_to page_path(get_item.name, preview: "draft", editing: 1, **open_editor.symbolize_keys), status: :see_other
+  rescue StandardError => e
+    handle_error(:index, e)
   end
 
-  # The page editor: outline, preview and a panel for the chosen section or
-  # column (docs/admin-redesign-plan.md, stage 5). The classic editor (edit)
-  # stays for anything not here yet.
-  def workspace
+  # The editor shown in the overlay on the page: the chosen column, the chosen
+  # section, or (with neither) the page's settings and its outline.
+  def editor
     remove_cancelled_new_section
     set_item
     raise ActiveRecord::RecordNotFound, "Page not found." unless get_item
@@ -67,6 +77,17 @@ class Admin::PagesController < Admin::AbstractAdminController
     @section_choices = @sections.map { |section| { id: section.id, name: section.section_name } }
   rescue StandardError => e
     handle_error(:index, e)
+  end
+
+  # Where an editor in the overlay goes when it is finished (saved, deleted or
+  # cancelled): a small page that tells the page under the overlay to close
+  # it, and to reload when something was saved.
+  def editor_done
+    remove_cancelled_new_section
+    set_item
+    raise ActiveRecord::RecordNotFound, "Page not found." unless get_item
+
+    render :editor_done, layout: false
   end
 
   # Takes the page's sections in their new order, each with its columns in
@@ -116,7 +137,7 @@ class Admin::PagesController < Admin::AbstractAdminController
     page = Page.find(params[:id])
     section = page.ordered_sections.find(params[:section_id])
     unless @application_user&.admin?
-      redirect_to admin_page_workspace_path(page, section: section.id, **full_window_option), status: :see_other, alert: "You are not permitted to add columns."
+      redirect_to admin_page_editor_path(page, section: section.id), status: :see_other, alert: "You are not permitted to add columns."
       return
     end
 
@@ -125,27 +146,10 @@ class Admin::PagesController < Admin::AbstractAdminController
                                  cell_order:   section.cells.maximum(:cell_order).to_i + 1,
                                  content:      "",
                                  formatting:   { "classes" => "m-3" })
-    redirect_to admin_page_workspace_path(page, cell: cell.id, **full_window_option), status: :see_other, notice: "Column added. Write its text below."
+    redirect_to admin_page_editor_path(page, cell: cell.id), status: :see_other, notice: "Column added. Write its text below."
   rescue ActiveRecord::RecordInvalid => e
-    redirect_to admin_page_workspace_path(params[:id], section: params[:section_id], **full_window_option), status: :see_other,
+    redirect_to admin_page_editor_path(params[:id], section: params[:section_id]), status: :see_other,
                 alert: "Could not add a column: #{e.record.errors.full_messages.to_sentence}"
-  end
-
-  def renumber_sections
-    page = Page.find(params[:id])
-    unless @application_user&.admin?
-      redirect_to edit_admin_page_path(page, return_url: params[:return_url].present? ? admin_return_url : nil), status: :see_other,
-                  alert: "You are not permitted to renumber sections."
-      return
-    end
-
-    page.renumber_sections!
-    redirect_to edit_admin_page_path(page, return_url: params[:return_url].present? ? admin_return_url : nil), status: :see_other,
-                notice: "Sections renumbered successfully."
-  rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotSaved, ActiveRecord::StatementInvalid => e
-    Rails.logger.error("Could not renumber sections: #{e.message}")
-    redirect_to edit_admin_page_path(page, return_url: params[:return_url].present? ? admin_return_url : nil), status: :see_other,
-                alert: "Could not renumber sections. No changes were saved."
   end
 
   def add_section_to_page
@@ -175,13 +179,10 @@ class Admin::PagesController < Admin::AbstractAdminController
     @new_section            = true
     @read_only_content_type = true
 
-    if params[:workspace].present?
-      return_url = admin_page_workspace_path(page, section: section.id, **full_window_option)
-      cancel_url = admin_page_workspace_path(page, new_section: true, **full_window_option)
-    else
-      return_url = edit_admin_page_path(page, section_name: section.section_name, return_url: admin_return_url)
-      cancel_url = edit_admin_page_path(page, return_url: admin_return_url, new_section: true)
-    end
+    # Saving closes the overlay; cancelling removes the new, empty section
+    # (Admin::SectionsController#edit adds which one) and closes it too.
+    return_url = admin_page_editor_done_path(page)
+    cancel_url = admin_page_editor_done_path(page)
 
     redirect_to edit_admin_section_path(section,
                                         read_only_content_type: @read_only_content_type,
@@ -201,6 +202,17 @@ class Admin::PagesController < Admin::AbstractAdminController
   end
 
   private
+
+  # A page has no admin edit form (it is edited on the page itself), so a
+  # failed save of its settings goes back to the page editor in the overlay,
+  # which shows what went wrong.
+  def handle_error(action, error)
+    return super unless action == :edit && params[:id].present?
+
+    message = get_record&.errors&.full_messages&.join(", ").presence || error&.message.presence || "An error occurred."
+    flash[:error] = "There was an error with the #{model_title}: #{message}"
+    redirect_to admin_page_editor_path(params[:id]), status: :see_other
+  end
 
   # Cancelling "Add Section" removes the section it just made. Because this
   # arrives as a plain link, only remove a section of this page that has never
@@ -244,11 +256,6 @@ class Admin::PagesController < Admin::AbstractAdminController
     end
 
     instance_variable_set(get_singular_record_name, @result)
-  end
-
-  # Keeps the page workspace's full-window view ("full=1") on a redirect.
-  def full_window_option
-    params[:full].present? ? { full: 1 } : {}
   end
 
 end

@@ -3,9 +3,9 @@
   edit_link = lambda do |record, group|
     page = group.page
     case record
-    when Page then admin_page_workspace_path(record) unless record.temporal_deleted?
-    when Section then admin_page_workspace_path(page, section: record.id) if page && !record.temporal_deleted?
-    when Cell then admin_page_workspace_path(page, cell: record.id) if page && !record.temporal_deleted?
+    when Page then edit_admin_page_path(record) unless record.temporal_deleted?
+    when Section then edit_admin_page_path(page, section: record.id) if page && !record.temporal_deleted?
+    when Cell then edit_admin_page_path(page, cell: record.id) if page && !record.temporal_deleted?
     when Contact, PostComment then nil
     else url_for(controller: "admin/#{record.class.table_name}", action: :edit, id: record.id) unless record.temporal_deleted?
     end
@@ -48,7 +48,7 @@
             <span class="admin-list-count"><%= pluralize(group.changes.size, "change") %></span>
             <% if group.page %>
               <span class="publish-group-links">
-                <%= link_to("Open page", admin_page_workspace_path(group.page), target: "_self") unless group.page.temporal_deleted? %>
+                <%= link_to("Open page", edit_admin_page_path(group.page), target: "_self") unless group.page.temporal_deleted? %>
                 <%= link_to("Preview draft ↗", page_path(group.page.name, preview: "draft"), target: "_blank", rel: "noopener") %>
               </span>
             <% end %>

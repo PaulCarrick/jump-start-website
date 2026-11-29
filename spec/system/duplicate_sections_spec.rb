@@ -1,74 +1,91 @@
-require "rails_helper"
+require 'rails_helper'
 
-RSpec.describe "Duplicate a section from the page editor", type: :system do
-  let!(:section) { create(:section, section_name: "Overview", section_order: 2) }
-  let!(:cell) { create(:cell, section: section, cell_name: "Overview column", content: "<p>Duplicated content</p>") }
+RSpec.describe 'Duplicating sections from the section editor and the page itself', type: :system do
+  let!(:site_setup) { SiteSetup.find_by(configuration_name: 'default') }
+  let!(:page_record) { create(:page, name: 'garden', section: 'garden-content', title: 'Our Garden') }
+  let!(:roses) do
+    create(:section, page: page_record, content_type: 'garden-content', section_name: 'roses', section_group: 'flowers',
+                     section_order: 10, image: nil, description: nil)
+  end
+  let!(:tulips) do
+    create(:section, page: page_record, content_type: 'garden-content', section_name: 'tulips', section_group: 'flowers',
+                     section_order: 20, image: nil, description: nil)
+  end
+  let!(:herbs) do
+    create(:section, page: page_record, content_type: 'garden-content', section_name: 'herbs', section_order: 30, image: nil, description: nil)
+  end
 
   before do
     driven_by(:selenium_chrome_headless)
-    login_as(create(:user, access: "super"))
+    login_as(create(:user, access: 'super'))
+    create(:cell, section: roses, section_name: 'roses', cell_name: 'roses_text', image: nil, link: nil, content: '<p>Roses in bloom</p>')
+    create(:cell, section: tulips, section_name: 'tulips', cell_name: 'tulips_text', image: nil, link: nil, content: '<p>Tulips in spring</p>')
+    create(:cell, section: herbs, section_name: 'herbs', cell_name: 'herbs_text', image: nil, link: nil, content: '<p>Herbs by the door</p>')
   end
 
-  it "asks for a section name and saves the copies under the entered names" do
-    visit edit_admin_page_path(section.page)
-    button = "duplicate-section-#{section.id}-button"
-    accept_prompt(with: "New overview") { click_button button }
-    expect(page).to have_current_path(edit_admin_page_path(section.page, section_name: "New overview", return_url: admin_pages_path))
-    expect(page).to have_content("Section duplicated as New overview, at the end of the page.")
-    expect(page).to have_button("Duplicate Section", count: 2)
-    copy = section.page.sections.find_by!(section_name: "New overview")
-    expect(copy.cells.first.content).to eq(cell.content)
-    expect(copy.cells.first.cell_name).to eq("New overview column")
-    within(find(:id, copy.section_name, match: :first)) { expect(page).to have_link("Edit Column") }
-    page.execute_script("document.getElementById(arguments[0]).scrollIntoView({block: 'start', behavior: 'instant'});", copy.section_name)
-    page.save_screenshot(Rails.root.join("tmp/named-section-duplication.png"))
+  def page_order = Section.where(page_id: page_record.id).order(:section_order).pluck(:section_name)
 
-    accept_prompt(with: "Another overview") { click_button button }
-    expect(page).to have_current_path(edit_admin_page_path(section.page, section_name: "Another overview", return_url: admin_pages_path))
-    expect(page).to have_button("Duplicate Section", count: 3)
-    expect(section.class.find(section.id).cells.count).to eq(1)
-  end
-
-  it "creates nothing when the name prompt is canceled" do
-    visit edit_admin_page_path(section.page)
-    dismiss_prompt { click_button "duplicate-section-#{section.id}-button" }
-    expect(page).to have_current_path(edit_admin_page_path(section.page))
-    expect(section.class.find(section.id).page.sections.count).to eq(1)
-  end
-
-  it "handles blank and already-used names without creating copies" do
-    visit edit_admin_page_path(section.page)
-    button = "duplicate-section-#{section.id}-button"
-    accept_alert("Please enter a section name.") do
-      accept_prompt(with: "  ") { click_button button }
+  it 'copies a whole group to the end under a new name, then renames the copies' do
+    visit admin_page_editor_path(page_record, section: tulips.id)
+    within('.page-editor') do
+      fill_in 'Name for a copy of the whole group (2 sections)', with: 'bulbs'
+      wait_for_new_page { click_button 'Duplicate group' }
     end
-    expect(section.class.find(section.id).page.sections.count).to eq(1)
-    accept_prompt(with: section.section_name) { click_button button }
-    expect(page).to have_current_path(edit_admin_page_path(section.page, return_url: admin_pages_path))
-    expect(page).to have_content("already used")
-    expect(section.class.find(section.id).page.sections.count).to eq(1)
+    expect(page).to have_css('.page-edit-moving', text: 'Group duplicated as bulbs: bulbs-roses, bulbs-tulips')
+    expect(page_order).to eq(%w[roses tulips herbs bulbs-roses bulbs-tulips])
+
+    visit admin_page_editor_path(page_record, section: Section.find_by!(section_name: 'bulbs-roses').id)
+    within('.page-editor') do
+      fill_in 'rename-group-' + Section.find_by!(section_name: 'bulbs-roses').id.to_s, with: 'spring'
+      fill_in "rename-section-#{Section.find_by!(section_name: 'bulbs-roses').id}", with: 'spring-roses'
+      fill_in "rename-section-#{Section.find_by!(section_name: 'bulbs-tulips').id}", with: 'spring-tulips'
+      wait_for_new_page { click_button 'Save names' }
+    end
+    expect(page).to have_css('.page-edit-moving', text: 'Group renamed to spring.')
+    expect(Section.where(section_group: 'spring').order(:section_order).pluck(:section_name)).to eq(%w[spring-roses spring-tulips])
   end
 
-  it "offers group duplication and copies every member into the named group" do
-    section.update!(section_group: "Overview group")
-    sibling = create(:section, page: section.page, section_group: section.section_group, section_name: "Details", section_order: 10)
-    create(:cell, section: sibling, content: "<p>Grouped details</p>")
-    visit edit_admin_page_path(section.page)
-    expect(page).to have_button("Duplicate Group", count: 2)
+  it 'copies one section of a group on its own' do
+    visit admin_page_editor_path(page_record, section: tulips.id)
+    within('.page-editor') do
+      fill_in 'Name for the copy of this section', with: 'more-tulips'
+      wait_for_new_page { click_button 'Duplicate section' }
+    end
+    expect(page).to have_css('.page-edit-moving', text: 'Section duplicated as more-tulips, at the end of the page.')
+    expect(page_order.last).to eq('more-tulips')
+    expect(Section.find_by!(section_name: 'more-tulips').section_group).to be_nil
+  end
 
-    accept_prompt("Name for the duplicated section group:", with: "New overview group") do
-      click_button "duplicate-section-#{section.id}-button"
+  it 'copies a group from the page itself with a right-click, and asks for the name' do
+    visit page_path('garden')
+    click_button 'Edit Page'
+    expect(page).to have_button(text: /Editing…\s+Save Changes/)
+    find("[data-section-id='#{roses.id}']", match: :first).right_click
+    expect(page).to have_css('.page-edit-menu-item', text: 'Duplicate section…')
+    find('.page-edit-menu-item', text: 'Duplicate group “flowers”…').click
+    within('dialog.page-edit-dialog') do
+      expect(page).to have_content('2 sections, named flowers-copy-roses, flowers-copy-tulips')
+      find('input').fill_in(with: 'bulbs')
+      expect(page).to have_content('named bulbs-roses, bulbs-tulips')
+      click_button 'Duplicate'
     end
-    expect(page).to have_current_path(edit_admin_page_path(section.page, section_name: "New overview group-Overview", return_url: admin_pages_path))
-    expect(page).to have_content("Group duplicated as New overview group")
-    expect(section.class.find(section.id).page.sections.where(section_group: "New overview group").count).to eq(2)
-    expect(section.class.find(section.id).page.sections.where(section_group: "Overview group").count).to eq(2)
-    expect(page).to have_button("Duplicate Group", count: 4)
-    expect(section.class.find(section.id).page.sections.where(section_group: "New overview group").pluck(:section_order)).to eq([ 20, 30 ])
-    section_ids = page.all('[data-react-class="RenderSection"]').map do |element|
-      JSON.parse(element['data-react-props']).fetch('section').fetch('id')
+    expect(page).to have_css('.page-edit-moving', text: 'Group duplicated as bulbs')
+    expect(page).to have_text(/Herbs by the door.*Roses in bloom.*Tulips in spring/m)
+    expect(page_order).to eq(%w[roses tulips herbs bulbs-roses bulbs-tulips])
+    expect(page).to have_button(text: /Save Changes \(\d+\)/)
+  end
+
+  it 'shows a refused name in the box and copies nothing' do
+    visit page_path('garden')
+    click_button 'Edit Page'
+    find("[data-section-id='#{herbs.id}']", match: :first).right_click
+    find('.page-edit-menu-item', text: 'Duplicate section…').click
+    expect(page).to have_no_css('.page-edit-menu-item', text: /Duplicate group/)
+    within('dialog.page-edit-dialog') do
+      find('input').fill_in(with: 'roses')
+      click_button 'Duplicate'
+      expect(page).to have_css('.page-edit-dialog-error', text: 'already used')
     end
-    expect(section_ids.last(2)).to eq(section.page.sections.where(section_group: "New overview group").pluck(:id))
-    page.save_screenshot(Rails.root.join("tmp/grouped-section-duplication.png"))
+    expect(page_order).to eq(%w[roses tulips herbs])
   end
 end

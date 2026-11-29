@@ -77,13 +77,13 @@ RSpec.describe 'Search, pages API, new sections and deletes', type: :request do
     end
 
     it 'lets the Add Section cancel link remove only a new, never-published section of that page' do
-      get edit_admin_page_path(public_page), params: { canceled: 'true', new_section: 'true', section_id: section.id }
+      get admin_page_editor_done_path(public_page), params: { canceled: 'true', new_section: 'true', section_id: section.id }
       expect(response).to have_http_status(:ok)
       expect(Section.unscoped.where(id: section.id, temporal_deleted: true)).not_to exist
 
       get admin_add_section_to_existing_page_path(public_page)
       new_section = Section.unscoped.where(page_id: public_page.id).where.not(id: section.id).order(:id).last
-      get edit_admin_page_path(public_page), params: { canceled: 'true', new_section: 'true', section_id: new_section.id }
+      get admin_page_editor_done_path(public_page), params: { canceled: 'true', new_section: 'true', section_id: new_section.id }
       expect(Section.unscoped.where(id: new_section.id, temporal_deleted: false)).to be_empty
     end
   end

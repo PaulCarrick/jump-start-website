@@ -45,7 +45,7 @@ export function show(id: number | string, setError: SetErrorCallback | null = nu
   return sendRequest(`/api/v1/pages/${id}`, setError);
 }
 
-export function createPage(page: Page, setError: SetErrorCallback | null = null): Page | null {
+export function createPage(page: Page, setError: SetErrorCallback | null = null, publish: boolean = false): Page | null {
   if (page.menu_item?.parent_id === -1) page.menu_item.parent_id = null;
   if (page.footer_item?.parent_id === -1) page.footer_item.parent_id = null;
 
@@ -87,10 +87,10 @@ export function createPage(page: Page, setError: SetErrorCallback | null = null)
   delete (pageWithNested as any).menu_item;
   delete (pageWithNested as any).footer_item;
 
-  return sendRequest("/api/v1/pages/", setError, "POST", { page: pageWithNested });
+  return sendRequest("/api/v1/pages/", setError, "POST", { page: pageWithNested, publish });
 }
 
-export function updatePage(page: Page, setError: SetErrorCallback | null = null): Page | null {
+export function updatePage(page: Page, setError: SetErrorCallback | null = null, publish: boolean = false): Page | null {
   if (!page.id) {
     console.error("Error: Page ID is required for updating.");
     return null;
@@ -137,7 +137,7 @@ export function updatePage(page: Page, setError: SetErrorCallback | null = null)
   delete (pageWithNested as any).menu_item;
   delete (pageWithNested as any).footer_item;
 
-  return sendRequest(`/api/v1/pages/${page.id}`, setError, "PATCH", { page: pageWithNested });
+  return sendRequest(`/api/v1/pages/${page.id}`, setError, "PATCH", { page: pageWithNested, publish });
 }
 
 export function deletePage(id: number, setError: SetErrorCallback | null = null): Page | null {

@@ -125,7 +125,7 @@ RSpec.describe 'The review page with forgery protection on', type: :request do
   %i[deploy discard].each do |action|
     it "accepts the page's own form token for #{action == :deploy ? 'Publish' : 'Discard selected'}" do
       sign_in create(:user, access: 'super')
-      get edit_admin_page_path(garden)
+      get admin_page_editor_path(garden)
       token = Nokogiri::HTML(response.body).at('meta[name="csrf-token"]')['content']
       patch admin_page_path(garden), params: { page: { title: 'Our Garden' }, authenticity_token: token }
       get admin_publishing_path

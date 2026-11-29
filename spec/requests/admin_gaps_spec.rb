@@ -10,13 +10,13 @@ RSpec.describe 'Admin fields from the rebuild', type: :request do
 
   before { sign_in admin }
 
-  it 'renames a section from the workspace panel, and its columns with it' do
-    get admin_page_workspace_path(page_record, section: section.id)
+  it "renames a section from the section's editor, and its columns with it" do
+    get admin_page_editor_path(page_record, section: section.id)
     expect(Nokogiri::HTML(response.body).at('input[name="section[section_name]"]')['value']).to eq('new-section_7')
 
-    patch admin_section_path(section), params: { section: { section_name: 'garden-intro' }, return_url: admin_page_workspace_path(page_record, section: section.id) }
+    patch admin_section_path(section), params: { section: { section_name: 'garden-intro' }, return_url: admin_page_editor_done_path(page_record) }
 
-    expect(response).to redirect_to(admin_page_workspace_path(page_record, section: section.id))
+    expect(response).to redirect_to(admin_page_editor_done_path(page_record))
     expect(Section.find(section.id).section_name).to eq('garden-intro')
     expect(Cell.find(column.id).section_name).to eq('garden-intro')
   end
