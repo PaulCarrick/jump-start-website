@@ -79,6 +79,13 @@ ReactRailsUJS.getConstructor = (className) => {
   return component;
 };
 
+// Turbo loads a link's page in the background and swaps in its body, so there
+// is no page load for react_ujs, which only knows Turbolinks, to mount the new
+// page's components on. Unmount the old page's components before the swap and
+// mount the new page's after it.
+document.addEventListener("turbo:before-render", () => ReactRailsUJS.unmountComponents());
+document.addEventListener("turbo:render", () => ReactRailsUJS.mountComponents());
+
 document.addEventListener("turbo:load", () => {
   const root = createRoot(
       document.body.appendChild(document.createElement("div"))
