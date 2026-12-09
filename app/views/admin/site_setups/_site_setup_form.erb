@@ -310,6 +310,19 @@
       </div>
 
       <div class="mb-3">
+        <%= form.label :google_tag_id, "Google Analytics ID", class: "form-label" %>
+        <%= form.text_field :google_tag_id,
+                            class:       "form-control",
+                            placeholder: "G-XXXXXXXXXX (optional)",
+                            aria:        { describedby: "siteSetupGoogleTagHelp" } %>
+        <div id="siteSetupGoogleTagHelp" class="form-text">
+          The Measurement ID from Google Analytics (Admin &gt; Data streams), or a Tag Manager ID (GTM-...).
+          When set, the live site's public pages report visits to it; the admin screens and signed-in editors are not counted.
+          Leave it empty for no analytics.
+        </div>
+      </div>
+
+      <div class="mb-3">
         <%= form.label :database, "Database*", class: "form-label" %>
         <% provisioned = form.object.persisted? && SiteDatabase.table_exists? && SiteDatabase.exists?(site_setup_id: form.object.id) %>
         <%= form.text_field :database, class: "form-control", required: true, readonly: provisioned,

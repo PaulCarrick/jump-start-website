@@ -7,6 +7,12 @@ class SiteSetup < CatalogRecord
   # as a bar along the bottom of the screen.
   MENU_POSITIONS = { "top" => "Top", "left" => "Left sidebar", "right" => "Right sidebar", "bottom" => "Bottom bar" }.freeze
   validates :menu_position, inclusion: { in: MENU_POSITIONS.keys, message: "must be top, left, right or bottom" }, if: -> { has_attribute?(:menu_position) }
+  # The Google tag (Analytics or Tag Manager) ID added to every public page.
+  # Only the ID shapes Google issues are accepted, because the ID is written
+  # into the page's script.
+  GOOGLE_TAG_ID_FORMAT = /\A(GTM|GT|G|AW|DC)-[A-Z0-9]{4,20}\z/
+  normalizes :google_tag_id, with: ->(value) { value.to_s.strip.upcase.presence }
+  validates :google_tag_id, format: { with: GOOGLE_TAG_ID_FORMAT, message: "must look like GTM-XXXXXXX or G-XXXXXXXXXX" }, allow_blank: true, if: -> { has_attribute?(:google_tag_id) }
   validates :contact_email_from, format: { with: URI::MailTo::EMAIL_REGEXP, message: "must be a valid email address" }, allow_blank: true
   validates :contact_email_to, format: { with: URI::MailTo::EMAIL_REGEXP, message: "must be a valid email address" }, allow_blank: true
 

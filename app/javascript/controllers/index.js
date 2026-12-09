@@ -42,3 +42,6 @@ application.register("site-backup", SiteBackupController)
 
 import EditorDialogController from "./editor_dialog_controller"
 application.register("editor-dialog", EditorDialogController)
+
+import AnalyticsController from "./analytics_controller"
+application.register("analytics", AnalyticsController)

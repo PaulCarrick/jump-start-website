@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <% if google_tag_id %>
+    <%= render "layouts/google_tag" %>
+  <% end %>
   <title><%= controller.get_title %></title>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -33,7 +36,7 @@
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
 </head>
 
-<body class="site-menu-<%= site_menu_position %>">
+<body class="site-menu-<%= site_menu_position %>"<% if google_tag_id %> data-controller="analytics"<% if flash[:analytics_event].present? %> data-analytics-event-value="<%= flash[:analytics_event] %>"<% end %><% end %>>
 
 <style>
   <% if @site_information.present? %>

@@ -539,7 +539,7 @@ Visitors cannot sign up themselves; administrators create accounts here. When ed
 
 ![Settings, Social links tab](../public/admin-help/settings-social.webp)
 
-**Advanced**: the database, the guest user's name and the default setup.
+**Advanced**: the database, the guest user's name, the Google Analytics ID and the default setup.
 
 ![Settings, Advanced tab](../public/admin-help/settings-advanced.webp)
 
@@ -563,6 +563,26 @@ In a sidebar, a menu with items inside it (such as Personal) opens beside the si
 ![The menu as a left sidebar, with Personal open beside it](../public/admin-help/site-menu-left.webp)
 
 ![The menu as a bar along the bottom of the screen](../public/admin-help/site-menu-bottom.webp)
+
+### How to add Google Analytics
+
+Each site can report its visits to its own Google Analytics property.
+
+1. In Google Analytics, open **Admin**, then **Data streams**, and copy the stream's **Measurement ID** (it looks like `G-XXXXXXXXXX`). A Google Tag Manager container ID (`GTM-XXXXXXX`) also works.
+2. Choose **Settings**, then **Edit** beside the site, then the **Advanced** tab.
+3. Paste the ID into **Google Analytics ID** and choose **Save Site Setup** (tick **Publish**, or publish the Settings group from the top bar).
+4. In Google Analytics, open the data stream, then **Enhanced measurement**, the gear, **Page views**, **Show advanced settings**, and turn off **Page changes based on browser history events**. The site sends its own page views when a visitor moves between pages, so leaving it on counts them twice.
+
+The tag is added only on the live (production) server, only to the public pages, and not for signed-in editors and administrators, so your own visits and the admin screens are not counted. Check it in Google Analytics under **Reports**, **Realtime** while visiting the site in a private window.
+
+Besides page views, the site sends these events:
+
+- `generate_lead`: a contact form message was sent.
+- `email_link_click` and `phone_link_click`: a visitor clicked an email (`mailto:`) or phone (`tel:`) link.
+- `video_start` and `video_complete`: a video on the site was started or watched to the end.
+- Any event you name yourself: in a column's HTML, add `data-analytics-event="resume_download"` (letters, digits and underscores) to a link or button, and optionally `data-analytics-label="..."`. Each click sends that event.
+
+Google Analytics' own enhanced measurement also records scrolls, links to other sites and file downloads (such as PDFs).
 
 ## History and restoring an earlier version
 

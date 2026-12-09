@@ -2,6 +2,7 @@
   <div id="error-area">
     <% @error_displayed = false %>
     <% flash.each do |key, message| %>
+      <% next if key == "analytics_event" %><%# For Google Analytics, not a message (layouts/application) %>
       <% if %w[error alert].include?(key) %>
         <div class="alert alert-danger">
           <%= message %>
