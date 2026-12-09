@@ -36,6 +36,9 @@ class ContactsController < ApplicationController
       @contact.save!
 
       flash[:info] = @contact.submit_information
+      # Counted in Google Analytics as a lead once the message has gone
+      # (analytics_controller.ts); nothing is sent when the site has no tag.
+      flash[:analytics_event] = "generate_lead"
 
       redirect_to contact_path(@contact), turbo: false
     rescue ActiveRecord::RecordNotUnique => e

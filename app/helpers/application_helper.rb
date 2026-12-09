@@ -53,6 +53,19 @@ module ApplicationHelper
     SiteSetup::MENU_POSITIONS.key?(position) ? position : "top"
   end
 
+  # The Google tag ID to add to this page, or nil. The tag goes on the public
+  # site in production only, so local copies, tests and the admin screens never
+  # report visits, and neither do signed-in editors and administrators (their
+  # own visits would swamp a small site's numbers).
+  def google_tag_id
+    return unless Rails.env.production?
+    return if controller.controller_path.start_with?("admin/")
+    return if user_signed_in? && ADMIN_AREA_ACCESS.include?(current_user.access)
+
+    identifier = @site_information.try(:google_tag_id).to_s
+    identifier if identifier.match?(SiteSetup::GOOGLE_TAG_ID_FORMAT)
+  end
+
   # Whether this administrator is editing this page from the public site.
   def page_editing_session?(page)
     value = session[:page_editing]

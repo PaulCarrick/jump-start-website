@@ -1,0 +1,23 @@
+<%# The Google tag (Settings > Advanced > Google Analytics), right after <head>
+    as Google asks. A GA4 Measurement ID (G-...) loads gtag.js and configures
+    it; a Tag Manager container ID (GTM-...) loads that container instead. The
+    ID is checked against SiteSetup::GOOGLE_TAG_ID_FORMAT. analytics_controller
+    (on <body>) sends page views after Turbo navigations and events for the
+    site's useful actions. %>
+<% tag_identifier = google_tag_id %>
+<% if tag_identifier.start_with?("GTM-") %>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=<%= ERB::Util.url_encode(tag_identifier) %>"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+<% else %>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=<%= ERB::Util.url_encode(tag_identifier) %>"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', <%= raw tag_identifier.to_json %>);
+  </script>
+<% end %>
